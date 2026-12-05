@@ -19,9 +19,11 @@ import {
 } from "@/utils/country-mapping";
 import { sortCategories, sortProducts } from "@/lib/category-order";
 import { getFileUrl } from "@/utils/file-url";
+import { useT } from "@/hooks/use-t";
 
 // headingAs: "h3" where the card follows an h2 directly (keeps the h4 look)
 export function ProductCard({ product, prefix, headingAs: Title = "h4" }) {
+  const t = useT();
   return (
     <article className="group p-4 flex h-full flex-col rounded-[20px] overflow-hidden border border-gray-200 bg-white transition-all duration-500">
       <Link
@@ -54,8 +56,8 @@ export function ProductCard({ product, prefix, headingAs: Title = "h4" }) {
     className="mt-auto inline-flex items-center gap-3 pt-8 font-semibold text-primary"
   >
     <span className="relative">
-      Learn More
-      <span className="sr-only"> about {product.title}</span>
+      {t("Learn More")}
+      <span className="sr-only"> {t("about {title}", { title: product.title })}</span>
       <span className="absolute -bottom-1 left-0 h-[2px] w-0 bg-primary transition-all duration-300 group-hover:w-full" />
     </span>
 
@@ -108,6 +110,7 @@ export function OurSolutions({
   // { "Skylighting and Glazing": "text" } — shown under each category title
   categoryDescriptions = {},
 } = {}) {
+  const t = useT();
   const locale = useLocale();
 
   const prefix = getLocalePrefix(locale);
@@ -153,9 +156,9 @@ const solutionCategories = useMemo(() => {
   return (
     <Section className="bg-gray-100">
       <Heading
-        eyebrow="Our Solutions"
-        heading={heading}
-        subheading={subheading}
+        eyebrow={t("Our Solutions")}
+        heading={t(heading)}
+        subheading={t(subheading)}
         className="mx-auto max-w-4xl"
         eyebrowClassName="justify-center"
         headingClassName="text-2xl font-bold capitalize tracking-wide sm:text-3xl"
@@ -163,11 +166,10 @@ const solutionCategories = useMemo(() => {
       />
 
       {isLoading ? (
-        <div className="text-center mt-10">Loading...</div>
+        <div className="text-center mt-10">{t("Loading...")}</div>
       ) : isEmpty ? (
         <p className="mx-auto mt-12 max-w-xl rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-8 text-center text-base text-gray-600">
-          Products for this country are being added. Contact us for a quote
-          and we will share the right Rhino Tuff products for your project.
+          {t("Products for this country are being added. Contact us for a quote and we will share the right Rhino Tuff products for your project.")}
         </p>
       ) : (
         <div className="mt-14 space-y-16">

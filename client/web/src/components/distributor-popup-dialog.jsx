@@ -9,12 +9,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import Image from "next/image";
+import { useT } from "@/hooks/use-t";
+import { renderBold } from "@/lib/render-bold";
 
 const PRODUCTS = ["Roofing", "Skylighting", "Natural Ventilation"];
 
 // The popup itself. Loaded on demand by distributor-popup.jsx when it opens,
 // so the dialog code is not part of every page's first load.
 export default function DistributorPopupDialog({ open, setOpen, prefix }) {
+  const t = useT();
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent
@@ -43,7 +46,7 @@ export default function DistributorPopupDialog({ open, setOpen, prefix }) {
             <ul className="mt-12 divide-y divide-white/25 border-y border-white/25 text-[15px] font-medium">
               {PRODUCTS.map((item) => (
                 <li key={item} className="py-3">
-                  {item}
+                  {t(item)}
                 </li>
               ))}
             </ul>
@@ -52,18 +55,19 @@ export default function DistributorPopupDialog({ open, setOpen, prefix }) {
           {/* Right: Content */}
           <div className="flex flex-1 flex-col justify-center p-6 sm:p-10">
             <DialogTitle className="text-2xl font-bold leading-tight text-neutral-900 sm:text-[28px]">
-              BECOME A RHINO TUFF INTERNATIONAL DISTRIBUTOR
+              {t("BECOME A RHINO TUFF INTERNATIONAL DISTRIBUTOR")}
             </DialogTitle>
 
             <DialogDescription className="mt-4 text-[15px] leading-relaxed text-neutral-600">
-              We are looking for business partners worldwide to promote our
-              RHINO TUFF{" "}
-              <b>Roofing, Skylighting &amp; Natural Ventilation Solutions.</b>
+              {renderBold(
+                t(
+                  "We are looking for business partners worldwide to promote our RHINO TUFF **Roofing, Skylighting & Natural Ventilation Solutions.**",
+                ),
+              )}
             </DialogDescription>
 
             <p className="mt-3 text-[15px] leading-relaxed text-neutral-600">
-              If you are interested, fill in the form and we shall get back to
-              you!
+              {t("If you are interested, fill in the form and we shall get back to you!")}
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -78,7 +82,7 @@ export default function DistributorPopupDialog({ open, setOpen, prefix }) {
                   focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700
                 "
               >
-                Register Now
+                {t("Register Now")}
                 <ArrowRight
                   size={17}
                   className="transition-transform duration-200 group-hover:translate-x-1"
@@ -90,7 +94,7 @@ export default function DistributorPopupDialog({ open, setOpen, prefix }) {
                 onClick={() => setOpen(false)}
                 className="whitespace-nowrap text-[15px] font-medium text-neutral-500 underline-offset-4 transition-colors hover:text-neutral-900 hover:underline"
               >
-                Maybe later
+                {t("Maybe later")}
               </button>
             </div>
           </div>

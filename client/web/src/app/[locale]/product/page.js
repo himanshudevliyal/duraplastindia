@@ -1,4 +1,5 @@
 import { getMessages } from "next-intl/server";
+import { getT } from "@/lib/ui-text";
 import { SiteHeader } from "@/components/nav";
 import { SiteHero } from "@/components/hero-section";
 import { AboutUs } from "@/home/about";
@@ -31,12 +32,13 @@ export default async function HomePage({ params }) {
   const { locale } = await params;
   // Pages.product.h1 in messages/<locale>.json replaces the banner heading
   const h1 = (await getMessages({ locale })).Pages?.product?.h1;
+  const t = await getT(locale);
   return (
     <main>
       <BreadcrumbBanner
-        title={h1 ?? "Our Products"}
+        title={h1 ?? t("Our Products")}
        backgroundImage="/img/product-bg.png"
-        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Products" }]}
+        breadcrumbs={[{ label: t("Home"), href: "/" }, { label: t("Products") }]}
       />
       <OurSolutions hideIfEmpty={false}></OurSolutions>
     </main>

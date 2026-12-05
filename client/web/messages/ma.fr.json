@@ -1,10 +1,70 @@
 {
-  "_pages": ["/"],
+  "_pages": [
+    "/",
+    "/about",
+    "/product",
+    "/contact",
+    "/our-works",
+    "/our-begining",
+    "/channel-partners",
+    "/become-a-distributor",
+    "/policy-statement",
+    "/blog",
+    "/solutions"
+  ],
   "Seo": {
     "home": {
       "title": "Lanterneaux Maroc | Puits de lumière et toitures | Dura Plast",
       "description": "Lanterneaux et puits de lumière Dura Plast au Maroc : plaques polycarbonate et polyester, toitures et ventilation pour l'industrie. Demandez un devis.",
       "keywords": "lanterneau, lanterneau toiture, puits de lumière maroc, plaque polycarbonate maroc, plaque polycarbonate casablanca, extracteur éolien"
+    },
+    "about": {
+      "title": "À propos de Dura Plast Maroc | Fabricant de lanterneaux et toitures",
+      "description": "Fondée en 2010, Dura Plast fabrique des lanterneaux, des toitures et des produits de ventilation pour les usines et entrepôts du Maroc. Demandez un devis pour le Maroc.",
+      "keywords": "dura plast maroc, fabricant de lanterneaux, fabricant de toiture polycarbonate, fabricant de ventilation de toiture"
+    },
+    "product": {
+      "title": "Lanterneaux et produits de toiture Maroc | Dura Plast",
+      "description": "Lanterneaux et produits de toiture au Maroc : lanterneaux Rhino Tuff, toitures polyester (PRV) et polycarbonate, costières et ventilateurs. Demandez un devis pour le Maroc.",
+      "keywords": "lanterneaux et produits de toiture maroc, lanterneaux industriels, produits de ventilation de toiture, toiture polyester, éclairage naturel et ventilation"
+    },
+    "contact": {
+      "title": "Contacter Dura Plast Maroc | Demande de devis lanterneaux",
+      "description": "Contactez Dura Plast pour vos projets au Maroc : demandez un devis pour lanterneaux, toitures polycarbonate et polyester et ventilateurs. Appelez-nous ou envoyez les détails de votre toiture via le formulaire.",
+      "keywords": "contact dura plast maroc, devis lanterneau maroc, devis produits de toiture maroc, fournisseur de lanterneaux maroc"
+    },
+    "ourWorks": {
+      "title": "Projets de lanterneaux et toitures Maroc | Dura Plast",
+      "description": "Découvrez la galerie de projets Dura Plast : installations de lanterneaux, toitures et ventilation, et demandez une solution similaire pour votre chantier marocain.",
+      "keywords": "projets lanterneaux et toitures maroc, galerie de projets lanterneaux, références éclairage naturel, projets de toiture industrielle"
+    },
+    "ourBeginning": {
+      "title": "L'histoire de Dura Plast : nos débuts | Maroc",
+      "description": "Nos débuts : comment Dura Plast a démarré en 2010 pour devenir un fabricant de lanterneaux, toitures et ventilation Rhino Tuff au service du Maroc et d'autres marchés.",
+      "keywords": "histoire de dura plast, fabricant de lanterneaux depuis 2010, historique dura plast, marque rhino tuff"
+    },
+    "channelPartners": {
+      "title": "Partenaires commerciaux Dura Plast Maroc | Réseau de distributeurs",
+      "description": "Trouvez les partenaires commerciaux Dura Plast et le réseau de distributeurs Rhino Tuff pour le Maroc. Contactez-nous pour trouver un partenaire ou postuler pour représenter Dura Plast.",
+      "keywords": "partenaires commerciaux dura plast maroc, revendeurs lanterneaux maroc, réseau de distributeurs toiture, partenaires rhino tuff"
+    },
+    "becomeADistributor": {
+      "title": "Devenir distributeur de produits de toiture Maroc | Dura Plast",
+      "description": "Opportunité de distribution au Maroc : vendez les produits de toiture, d'éclairage zénithal et de ventilation naturelle Rhino Tuff. Transmettez vos informations à Dura Plast.",
+      "keywords": "devenir distributeur produits de toiture maroc, distributeur lanterneaux, distributeur rhino tuff, demande de distribution maroc"
+    },
+    "policyStatement": {
+      "title": "Déclaration de politique Dura Plast : mission et vision | Maroc",
+      "description": "Déclaration de politique de Dura Plast pour les acheteurs au Maroc : notre mission, notre vision, nos engagements de protection de l'environnement et nos obligations de conformité. Contactez-nous.",
+      "keywords": "déclaration de politique dura plast"
+    },
+    "blog": {
+      "title": "Blog Dura Plast Maroc | Conseils lanterneaux et toitures",
+      "description": "Articles et conseils Dura Plast sur les lanterneaux, les toitures polycarbonate et polyester et la ventilation de toiture."
+    },
+    "solutions": {
+      "title": "Solutions Dura Plast Maroc | Lanterneaux, toitures et ventilation",
+      "description": "Découvrez les solutions Dura Plast : éclairage naturel, toitures et ventilation pour l'industrie."
     }
   },
   "Hero": {
@@ -174,5 +234,37 @@
         }
       }
     ]
+  },
+  "About": {
+    "h1": "À propos de Dura Plast : fabricant de lanterneaux, toitures et ventilation pour le Maroc"
+  },
+  "Pages": {
+    "product": {
+      "h1": "Lanterneaux, toitures et produits de ventilation Rhino Tuff pour le Maroc"
+    },
+    "contact": {
+      "h1": "Contacter Dura Plast pour vos projets au Maroc"
+    },
+    "ourWorks": {
+      "h1": "Galerie de projets de lanterneaux et toitures pour les acheteurs du Maroc"
+    },
+    "ourBeginning": {
+      "h1": "Nos débuts : l'histoire de Dura Plast pour les partenaires du Maroc"
+    },
+    "channelPartners": {
+      "h1": "Partenaires commerciaux et réseau de distributeurs Dura Plast pour le Maroc"
+    },
+    "becomeADistributor": {
+      "h1": "Devenir distributeur Rhino Tuff au Maroc"
+    },
+    "policyStatement": {
+      "h1": "Déclaration de politique Dura Plast : mission, vision et conformité (Maroc)"
+    },
+    "blog": {
+      "h1": "Nos articles"
+    },
+    "solutions": {
+      "h1": "Nos solutions"
+    }
   }
 }

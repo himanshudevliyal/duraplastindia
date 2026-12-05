@@ -1,84 +1,64 @@
+// Menu / list order of categories and products (client's order, Dec 2026).
+// Matched by pattern on the main title, so a small rename or a country title
+// does not break the order.
 export const categoryOrder = [
-  "SKYLIGHTING AND GLAZING",
-  "ROOF VENTILATION",
-  "SPECIALIZED INDUSTRIAL ROOFING",
-  "ROOF CURBS",
-  "LIGHT AND AIR",
+  /^skylighting and glazing/i,
+  /^roof ventilation/i, // "… & Smoke & Heat Exhaust Ventilation (SHEV) Systems"
+  /^specialized industrial roofing/i,
+  /^roof curbs/i,
+  /^light and air/i,
+  /^rain ?water harvesting/i,
 ];
 
-export const productOrder = {
-  "SKYLIGHTING AND GLAZING": [
-    "RHINO TUFF Polycarbonate Flat Sheets",
-    "RHINO TUFF Polycarbonate Corrugated Sheets",
-    "RHINO TUFF Polycarbonate (Thermal Insulated) Skylights for Sandwich Panel Roofs",
-    "RHINO TUFF Polycarbonate Standing Seam Panel Systems",
-    "RHINO TUFF Polycarbonate Skylights (Barrel Vaults) for Standing Seam Roofs",
-    "RHNO TUFF Polycarbonate Domes for Steel Roofs",
-    "RHINO TUFF Polycarbonate Domes for Flat Roofs",
-    "RHINO TUFF Plexiglass Domes",
-    "RHINO TUFF Tubular Skylights",
+export const productOrder = [
+  // Skylighting and glazing
+  [
+    /polycarbonate flat sheets/i,
+    /polycarbonate corrugated sheets/i,
+    /multi-?wall(?!.*panel)/i,
+    /standing seam panel|multi-?wall.*panel/i,
+    /thermal insulated/i,
+    /(fiberglass|frp).*flat sheets/i,
+    /(fiberglass|frp).*corrugated sheets/i,
+    /barrel vault/i,
+    /tubular skylights$/i,
+    /acrylic domes|plexiglass domes/i,
+    /domes for flat roofs/i,
+    /domes for steel roofs/i,
   ],
+  // Roof ventilation & SHEV
+  [/^(?!.*hybrid).*turbine ventilators/i, /ridge vent/i, /hybrid ventilators/i, /smoke vents/i],
+  // Specialized industrial roofing
+  [/(fiberglass|frp).*roof sheets/i, /rain ?water gutter/i],
+  // Roof curbs
+  [/polycarbonate.*roof curbs/i, /frp roof curbs/i],
+  // Light and air
+  [/skylight dome.*combos/i, /(skylight tube|tubular skylights).*combos/i, /louvers/i],
+];
 
-  "ROOF VENTILATION": [
-    "RHINO TUFF Turbine Ventilators",
-    "RHINO TUFF Hybrid Ventilators",
-  ],
-
-  "SPECIALIZED INDUSTRIAL ROOFING": [
-    "RHINO TUFF FRP Roof Sheets",
-    "RHINO TUFF FRP Rain Water Gutters with FRP Down Spouts",
-  ],
-
-  "ROOF CURBS": [
-    "RHINO TUFF Polycarbonate Roof Curbs",
-    "RHINO TUFF FRP Roof Curbs",
-  ],
-
-  "LIGHT AND AIR": [
-    "RHINO TUFF Skylight Dome – Turbine Ventilator Combos",
-    "RHINO TUFF Skylight Tube – Turbine Ventilator Combos",
-    "RHINO TUFF Polycarbonate Louvers",
-  ],
+// position in the first list that knows the title; unknown ones go last
+const rank = (patterns, title = "") => {
+  const i = patterns.findIndex((p) => p.test(title.trim()));
+  return i === -1 ? patterns.length : i;
 };
 
 export function sortCategories(categories = []) {
-  return [
-    ...categoryOrder
-      .map((title) => categories.find((c) => c.title === title))
-      .filter(Boolean)
-      .map((category) => ({
-        ...category,
-        products: sortProducts(category.title, category.products),
-      })),
-
-    ...categories
-      .filter((c) => !categoryOrder.includes(c.title))
-      .map((category) => ({
-        ...category,
-        products: sortProducts(category.title, category.products),
-      })),
-  ];
+  return [...categories]
+    .sort((a, b) => rank(categoryOrder, a.title) - rank(categoryOrder, b.title))
+    .map((category) => ({
+      ...category,
+      products: sortProducts(category.title, category.products),
+    }));
 }
 
 export function sortProducts(categoryTitle, products = []) {
-  const order = productOrder[categoryTitle];
+  // categoryOrder and productOrder list the categories in the same order
+  const order = productOrder[rank(categoryOrder, categoryTitle)];
 
   if (!order) return products;
 
-  return [...products].sort((a, b) => {
-    // base_title: main title of a country-localized product
-    const aIndex = order.indexOf(a.base_title ?? a.title);
-    const bIndex = order.indexOf(b.base_title ?? b.title);
-
-    // Ordered products first
-    if (aIndex !== -1 && bIndex !== -1) {
-      return aIndex - bIndex;
-    }
-
-    // Products not present in productOrder go to the end
-    if (aIndex !== -1) return -1;
-    if (bIndex !== -1) return 1;
-
-    return 0;
-  });
+  // base_title: main title of a country-localized product
+  return [...products].sort(
+    (a, b) => rank(order, a.base_title ?? a.title) - rank(order, b.base_title ?? b.title),
+  );
 }

@@ -4,7 +4,9 @@ import { Link } from "@/i18n/navigation";
 import { useForm } from "react-hook-form";
 import { Button } from "../ui/button";
 import { useCreateEnquiry } from "@/hooks/use-enquiries";
+import { useT } from "@/hooks/use-t";
 export default function ContactForm() {
+  const t = useT();
   const {
     register,
     handleSubmit,
@@ -43,7 +45,7 @@ export default function ContactForm() {
   if (isSuccess) {
     return (
       <div className="rounded-2xl border border-primary/20 bg-primary/5 p-6 text-primary">
-        Thanks — your enquiry has been sent successfully.
+        {t("Thanks — your enquiry has been sent successfully.")}
       </div>
     );
   }
@@ -54,10 +56,10 @@ export default function ContactForm() {
         <div>
           <input
             type="text"
-            placeholder="Your name*"
+            placeholder={t("Your name*")}
             className="h-12 w-full rounded-full border px-5"
             {...register("name", {
-              required: "Name is required",
+              required: t("Name is required"),
             })}
           />
           {errors.name && (
@@ -68,10 +70,10 @@ export default function ContactForm() {
         <div>
           <input
             type="tel"
-            placeholder="Your phone*"
+            placeholder={t("Your phone*")}
             className="h-12 w-full rounded-full border px-5"
             {...register("phone", {
-              required: "Phone is required",
+              required: t("Phone is required"),
             })}
           />
           {errors.phone && (
@@ -84,13 +86,13 @@ export default function ContactForm() {
         <div>
           <input
             type="email"
-            placeholder="Your email*"
+            placeholder={t("Your email*")}
             className="h-12 w-full rounded-full border px-5"
             {...register("email", {
-              required: "Email is required",
+              required: t("Email is required"),
               pattern: {
                 value: /^\S+@\S+\.\S+$/,
-                message: "Enter a valid email",
+                message: t("Enter a valid email"),
               },
             })}
           />
@@ -102,7 +104,7 @@ export default function ContactForm() {
         <div>
           <input
             type="text"
-            placeholder="Company"
+            placeholder={t("Company")}
             className="h-12 w-full rounded-full border px-5"
             {...register("company")}
           />
@@ -112,10 +114,10 @@ export default function ContactForm() {
       <div>
         <input
           type="text"
-          placeholder="Subject*"
+          placeholder={t("Subject*")}
           className="h-12 w-full rounded-full border px-5"
           {...register("subject", {
-            required: "Subject is required",
+            required: t("Subject is required"),
           })}
         />
         {errors.subject && (
@@ -126,10 +128,10 @@ export default function ContactForm() {
       <div>
         <textarea
           rows={6}
-          placeholder="Your message*"
+          placeholder={t("Your message*")}
           className="w-full rounded-2xl border p-5"
           {...register("message", {
-            required: "Message is required",
+            required: t("Message is required"),
           })}
         />
         {errors.message && (
@@ -145,9 +147,9 @@ export default function ContactForm() {
           })}
         />
         <span>
-          I agree to the{" "}
+          {t("I agree to the")}{" "}
           <Link href="/privacy" className="text-primary">
-            Privacy Policy
+            {t("Privacy Policy")}
           </Link>
         </span>
       </label>
@@ -158,7 +160,7 @@ export default function ContactForm() {
         className="bg-primary text-white"
         disabled={!agreed || isPending}
       >
-        {isPending ? "Sending..." : "Send"}
+        {isPending ? t("Sending...") : t("Send")}
       </Button>
     </form>
   );

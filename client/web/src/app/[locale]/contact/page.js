@@ -4,6 +4,7 @@ import ContactForm from "@/components/form/contactform";
 import { Section } from "@/components/layout/section";
 import { BreadcrumbBanner } from "@/components/ui/breadcrumb";
 import { canonical } from "@/lib/seo";
+import { getT } from "@/lib/ui-text";
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
@@ -23,18 +24,19 @@ export default async function ContactPage({ params, className }) {
   const { locale } = await params;
   // Pages.contact.h1 in messages/<locale>.json replaces the banner heading
   const h1 = (await getMessages({ locale })).Pages?.contact?.h1;
+  const t = await getT(locale);
   return (
     <main>
       <BreadcrumbBanner
-        title={h1 ?? "CONTACT US"}
+        title={h1 ?? t("CONTACT US")}
          backgroundImage="/img/contact-us-bg.jpg"
-        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Contact Us" }]}
+        breadcrumbs={[{ label: t("Home"), href: "/" }, { label: t("Contact Us") }]}
       />
       <Section containerClassName="">
         {/* Heading */}
 
         <p className="mx-auto mt-3 max-w-xl text-center text-sm leading-6 text-muted-foreground">
-          Please use the below form. You can also call customer service on{" "}
+          {t("Please use the below form. You can also call customer service on")}{" "}
           <a
             href="tel:+918595060394"
             className="font-medium text-primary hover:underline"
@@ -56,7 +58,7 @@ export default async function ContactPage({ params, className }) {
         <div className="mt-10 h-[420px]  w-full overflow-hidden rounded-[20px] border border-black/10">
           <iframe
             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3505.5!2d77.316!3d28.379!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjjCsDIyJzQ0LjQiTiA3N8KwMTknMDAuMCJF!5e0!3m2!1sen!2sin!4v0"
-            title="Duraplast India Location"
+            title={t("Duraplast India Location")}
             className="h-full w-full"
             loading="lazy"
             style={{ border: 0 }}
@@ -68,42 +70,40 @@ export default async function ContactPage({ params, className }) {
         <div className="mt-16 grid gap-14 lg:grid-cols-[0.9fr_1.1fr]">
           {/* Left Side */}
           <div>
-            <h2 className="text-2xl font-semibold">OUR OFFICES</h2>
+            <h2 className="text-2xl font-semibold">{t("OUR OFFICES")}</h2>
 
             <div className="mt-8 space-y-8 text-[15px] leading-7 text-muted-foreground">
               <div>
                 <h3 className="font-semibold uppercase text-black">
-                  Corporate Office
+                  {t("Corporate Office")}
                 </h3>
 
                 <p className="mt-2">
-                  Plot No. 84, Sector - 46, Faridabad, Haryana - 121001, India
+                  {t("Plot No. 84, Sector - 46, Faridabad, Haryana - 121001, India")}
                 </p>
               </div>
 
               <div>
-                <h3 className="font-semibold uppercase text-black">Plant</h3>
+                <h3 className="font-semibold uppercase text-black">{t("Plant")}</h3>
 
                 <p className="mt-2">
-                  Plot No. 732, Sector - 69, I.M.T., Faridabad, Haryana -
-                  121004, India
+                  {t("Plot No. 732, Sector - 69, I.M.T., Faridabad, Haryana - 121004, India")}
                 </p>
               </div>
 
               <div>
                 <h3 className="font-semibold uppercase text-black">
-                  Dubai Office
+                  {t("Dubai Office")}
                 </h3>
 
                 <p className="mt-2">
-                  Business Centre, Level 27, Marina Plaza, Dubai, UAE PO Box
-                  112229
+                  {t("Business Centre, Level 27, Marina Plaza, Dubai, UAE PO Box 112229")}
                 </p>
               </div>
 
               <div>
                 <h3 className="font-semibold uppercase text-black">
-                  CALLING SUPPORT
+                  {t("CALLING SUPPORT")}
                 </h3>
 
                 <div className="mt-2 space-y-1">
@@ -125,7 +125,7 @@ export default async function ContactPage({ params, className }) {
 
               <div>
                 <h3 className="font-semibold uppercase text-black">
-                  EMAIL INFORMATION
+                  {t("EMAIL INFORMATION")}
                 </h3>
 
                 <div className="mt-2 space-y-1">
@@ -144,11 +144,10 @@ export default async function ContactPage({ params, className }) {
 
           {/* Right Side */}
           <div>
-            <h2 className="text-2xl font-semibold">Contact Us</h2>
+            <h2 className="text-2xl font-semibold">{t("Contact Us")}</h2>
 
             <p className="mt-3 max-w-md text-[15px] leading-7 text-muted-foreground">
-              Please submit all general enquiries in the contact form below and
-              we look forward to hearing from you soon.
+              {t("Please submit all general enquiries in the contact form below and we look forward to hearing from you soon.")}
             </p>
 
             <ContactForm />

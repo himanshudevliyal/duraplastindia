@@ -1,10 +1,70 @@
 {
-  "_pages": ["/"],
+  "_pages": [
+    "/",
+    "/about",
+    "/product",
+    "/contact",
+    "/our-works",
+    "/our-begining",
+    "/channel-partners",
+    "/become-a-distributor",
+    "/policy-statement",
+    "/blog",
+    "/solutions"
+  ],
   "Seo": {
     "home": {
       "title": "Plaque polycarbonate Algérie | Lanterneaux et toitures | Dura Plast",
       "description": "Plaques polycarbonate, lanterneaux, toitures polyester et ventilation de toiture Dura Plast pour l'industrie en Algérie. Demandez un devis pour votre projet.",
       "keywords": "plaque polycarbonate, plaque polycarbonate prix algerie, plaque polycarbonate ondulée, lanterneau algérie, polycarbonate alvéolaire, gouttière toiture"
+    },
+    "about": {
+      "title": "À propos de Dura Plast Algérie | Fabricant de lanterneaux et toitures",
+      "description": "Fondée en 2010, Dura Plast fabrique des lanterneaux, des toitures et des produits de ventilation pour les usines et entrepôts de l'Algérie. Demandez un devis pour l'Algérie.",
+      "keywords": "dura plast algérie, fabricant de lanterneaux, fabricant de toiture polycarbonate, fabricant de ventilation de toiture"
+    },
+    "product": {
+      "title": "Lanterneaux et produits de toiture Algérie | Dura Plast",
+      "description": "Lanterneaux et produits de toiture en Algérie : lanterneaux Rhino Tuff, toitures polyester (PRV) et polycarbonate, costières et ventilateurs. Demandez un devis pour l'Algérie.",
+      "keywords": "lanterneaux et produits de toiture algérie, lanterneaux industriels, produits de ventilation de toiture, toiture polyester, éclairage naturel et ventilation"
+    },
+    "contact": {
+      "title": "Contacter Dura Plast Algérie | Demande de devis lanterneaux",
+      "description": "Contactez Dura Plast pour vos projets en Algérie : demandez un devis pour lanterneaux, toitures polycarbonate et polyester et ventilateurs. Appelez-nous ou envoyez les détails de votre toiture via le formulaire.",
+      "keywords": "contact dura plast algérie, devis lanterneau algérie, devis produits de toiture algérie, fournisseur de lanterneaux algérie"
+    },
+    "ourWorks": {
+      "title": "Projets de lanterneaux et toitures Algérie | Dura Plast",
+      "description": "Découvrez la galerie de projets Dura Plast : installations de lanterneaux, toitures et ventilation, et demandez une solution similaire pour votre chantier algérien.",
+      "keywords": "projets lanterneaux et toitures algérie, galerie de projets lanterneaux, références éclairage naturel, projets de toiture industrielle"
+    },
+    "ourBeginning": {
+      "title": "L'histoire de Dura Plast : nos débuts | Algérie",
+      "description": "Nos débuts : comment Dura Plast a démarré en 2010 pour devenir un fabricant de lanterneaux, toitures et ventilation Rhino Tuff au service de l'Algérie et d'autres marchés.",
+      "keywords": "histoire de dura plast, fabricant de lanterneaux depuis 2010, historique dura plast, marque rhino tuff"
+    },
+    "channelPartners": {
+      "title": "Partenaires commerciaux Dura Plast Algérie | Réseau de distributeurs",
+      "description": "Trouvez les partenaires commerciaux Dura Plast et le réseau de distributeurs Rhino Tuff pour l'Algérie. Contactez-nous pour trouver un partenaire ou postuler pour représenter Dura Plast.",
+      "keywords": "partenaires commerciaux dura plast algérie, revendeurs lanterneaux algérie, réseau de distributeurs toiture, partenaires rhino tuff"
+    },
+    "becomeADistributor": {
+      "title": "Devenir distributeur de produits de toiture Algérie | Dura Plast",
+      "description": "Opportunité de distribution en Algérie : vendez les produits de toiture, d'éclairage zénithal et de ventilation naturelle Rhino Tuff. Transmettez vos informations à Dura Plast.",
+      "keywords": "devenir distributeur produits de toiture algérie, distributeur lanterneaux, distributeur rhino tuff, demande de distribution algérie"
+    },
+    "policyStatement": {
+      "title": "Déclaration de politique Dura Plast : mission et vision | Algérie",
+      "description": "Déclaration de politique de Dura Plast pour les acheteurs en Algérie : notre mission, notre vision, nos engagements de protection de l'environnement et nos obligations de conformité. Contactez-nous.",
+      "keywords": "déclaration de politique dura plast"
+    },
+    "blog": {
+      "title": "Blog Dura Plast Algérie | Conseils lanterneaux et toitures",
+      "description": "Articles et conseils Dura Plast sur les lanterneaux, les toitures polycarbonate et polyester et la ventilation de toiture."
+    },
+    "solutions": {
+      "title": "Solutions Dura Plast Algérie | Lanterneaux, toitures et ventilation",
+      "description": "Découvrez les solutions Dura Plast : éclairage naturel, toitures et ventilation pour l'industrie."
     }
   },
   "Hero": {
@@ -166,5 +226,37 @@
         }
       }
     ]
+  },
+  "About": {
+    "h1": "À propos de Dura Plast : fabricant de lanterneaux, toitures et ventilation pour l'Algérie"
+  },
+  "Pages": {
+    "product": {
+      "h1": "Lanterneaux, toitures et produits de ventilation Rhino Tuff pour l'Algérie"
+    },
+    "contact": {
+      "h1": "Contacter Dura Plast pour vos projets en Algérie"
+    },
+    "ourWorks": {
+      "h1": "Galerie de projets de lanterneaux et toitures pour les acheteurs de l'Algérie"
+    },
+    "ourBeginning": {
+      "h1": "Nos débuts : l'histoire de Dura Plast pour les partenaires de l'Algérie"
+    },
+    "channelPartners": {
+      "h1": "Partenaires commerciaux et réseau de distributeurs Dura Plast pour l'Algérie"
+    },
+    "becomeADistributor": {
+      "h1": "Devenir distributeur Rhino Tuff en Algérie"
+    },
+    "policyStatement": {
+      "h1": "Déclaration de politique Dura Plast : mission, vision et conformité (Algérie)"
+    },
+    "blog": {
+      "h1": "Nos articles"
+    },
+    "solutions": {
+      "h1": "Nos solutions"
+    }
   }
 }

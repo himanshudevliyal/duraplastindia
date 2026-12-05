@@ -1,4 +1,5 @@
 import { getMessages } from "next-intl/server";
+import { getT } from "@/lib/ui-text";
 import { BreadcrumbBanner } from "@/components/ui/breadcrumb";
 import CompanyTimeline from "@/home/company-timeline";
 import { canonical } from "@/lib/seo";
@@ -19,12 +20,13 @@ export default async function OurBeginning({ params }) {
   const { locale } = await params;
   // Pages.ourBeginning.h1 in messages/<locale>.json replaces the banner heading
   const h1 = (await getMessages({ locale })).Pages?.ourBeginning?.h1;
+  const t = await getT(locale);
   return (
     <main>
       <BreadcrumbBanner
-        title={h1 ?? "Our Beginning"}
+        title={h1 ?? t("Our Beginning")}
         // backgroundImage="/img/banner/contact-banner.jpg"
-        breadcrumbs={[{ label: "Home", href: "/" }, { label: "our-beginning" }]}
+        breadcrumbs={[{ label: t("Home"), href: "/" }, { label: t("Our Beginning") }]}
       />
 
       <CompanyTimeline />

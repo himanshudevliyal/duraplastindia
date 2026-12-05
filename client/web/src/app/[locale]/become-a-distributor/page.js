@@ -3,6 +3,8 @@ import DistributorForm from "@/components/form/distributor-form";
 import { Section } from "@/components/layout/section";
 import { BreadcrumbBanner } from "@/components/ui/breadcrumb";
 import { canonical } from "@/lib/seo";
+import { getT } from "@/lib/ui-text";
+import { renderBold } from "@/lib/render-bold";
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
@@ -22,27 +24,28 @@ export default async function BecomeADistributorPage({ params }) {
   const { locale } = await params;
   // Pages.becomeADistributor.h1 in messages/<locale>.json replaces the banner heading
   const h1 = (await getMessages({ locale })).Pages?.becomeADistributor?.h1;
+  const t = await getT(locale);
   return (
     <main>
       <BreadcrumbBanner
-        title={h1 ?? "BECOME A DISTRIBUTOR"}
+        title={h1 ?? t("BECOME A DISTRIBUTOR")}
         backgroundImage="/img/become-a-distributor.jpg"
         breadcrumbs={[
-          { label: "Home", href: "/" },
-          { label: "Become a Distributor" },
+          { label: t("Home"), href: "/" },
+          { label: t("Become a Distributor") },
         ]}
       />
 
       <Section>
         <div className="mx-auto max-w-3xl">
           <h2 className="text-center text-2xl font-semibold">
-           BECOME A RHINO TUFF INTERNATIONAL DISTRIBUTOR
+           {t("BECOME A RHINO TUFF INTERNATIONAL DISTRIBUTOR")}
           </h2>
 
           <p className="mx-auto mt-3 max-w-7xl text-center text-[15px] leading-7 text-muted-foreground">
-           We are looking for business partners worldwide to promote our RHINO TUFF <b> Roofing, Skylighting & Natural Ventilation Solutions. </b>
+           {renderBold(t("We are looking for business partners worldwide to promote our RHINO TUFF **Roofing, Skylighting & Natural Ventilation Solutions.**"))}
           </p>
-          <p>If you are interested, please fill-up and send us the Form given below and we shall get back to you!</p>
+          <p>{t("If you are interested, please fill-up and send us the Form given below and we shall get back to you!")}</p>
 
           <div className="mt-10">
           <div className=" bg-white p-5 rounded-lg shadow-md">

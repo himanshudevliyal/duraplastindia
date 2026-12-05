@@ -172,7 +172,7 @@ export function SectionNav({
   return (
     <nav
       className={cn(
-        "fixed top-0 z-50 w-full bg-white/85 backdrop-blur-xl shadow-[0_10px_35px_rgba(0,0,0,0.08)] transition-all duration-300 ease-out",
+        "fixed top-0 z-40 w-full bg-white/85 backdrop-blur-xl shadow-[0_10px_35px_rgba(0,0,0,0.08)] transition-all duration-300 ease-out",
         {
           // Initial
           "opacity-0 -translate-y-3 pointer-events-none": !hidden && !scrolled,

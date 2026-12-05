@@ -8,6 +8,7 @@ import { Section } from "@/components/layout/section";
 import { ArrowUpRight } from "lucide-react";
 import { useLocale } from "next-intl";
 import { countryQuery } from "@/utils/country-mapping";
+import { useT } from "@/hooks/use-t";
 
 // Normalizes a raw picture path coming from the API (Windows-style
 // backslashes, "public/images/..." prefix) into a clean web path, then
@@ -27,6 +28,7 @@ function formatDate(date) {
 }
 
 export default function BlogsPage() {
+  const t = useT();
   // blogs for this country (+ blogs with no country selected); global => all
   const { data, isLoading, isError } = useBlogs(countryQuery(useLocale()));
   const [query, setQuery] = useState("");
@@ -40,16 +42,16 @@ export default function BlogsPage() {
 
         {!isLoading && isError && (
           <div className="text-center py-5">
-            <h4 className="bp-title">Failed to load articles</h4>
+            <h4 className="bp-title">{t("Failed to load articles")}</h4>
             <p className="bp-desc">
-              Please refresh the page or try again shortly.
+              {t("Please refresh the page or try again shortly.")}
             </p>
           </div>
         )}
 
         {!isLoading && !isError && blogs.length === 0 && (
           <p className="mx-auto max-w-xl rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-8 text-center text-base text-gray-600">
-            No articles for this country yet. Please check back soon.
+            {t("No articles for this country yet. Please check back soon.")}
           </p>
         )}
 
@@ -68,6 +70,7 @@ export default function BlogsPage() {
 }
 
 function BlogCard({ blog }) {
+  const t = useT();
   const src = blog?.pictures?.[0]
     ? resolveImageSrc(blog.pictures[0])
     : "/img/hero-1.png";
@@ -100,8 +103,8 @@ function BlogCard({ blog }) {
             href={`/blog/${blog.slug}`}
             className="group flex items-center gap-3 text-sm font-semibold text-foreground"
           >
-            Read More
-            <span className="sr-only"> about {blog.title}</span>
+            {t("Read More")}
+            <span className="sr-only"> {t("about")} {blog.title}</span>
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-white transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
               <ArrowUpRight className="h-4 w-4" strokeWidth={2.5} />
             </span>

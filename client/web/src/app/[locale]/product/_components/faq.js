@@ -9,6 +9,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Section } from "@/components/layout/section";
+import { useT } from "@/hooks/use-t";
 
 const faqs = [
   {
@@ -39,6 +40,7 @@ const faqs = [
 ];
 
 export default function FAQSection({ faq = [] }) {
+  const t = useT();
   if (!faq?.length) return null;
 
   return (
@@ -47,9 +49,9 @@ export default function FAQSection({ faq = [] }) {
         <div className="relative">
           <div className="sticky top-30">
             <Heading
-              eyebrow="FAQ"
-              heading="Frequently Asked Questions"
-              subheading="Find answers to the most common questions about our products and services."
+              eyebrow={t("FAQ")}
+              heading={t("Frequently Asked Questions")}
+              subheading={t("Find answers to the most common questions about our products and services.")}
               className="mb-12 max-w-3xl text-start"
               eyebrowClassName="justify-start"
               headingClassName="text-start text-3xl lg:text-5xl"

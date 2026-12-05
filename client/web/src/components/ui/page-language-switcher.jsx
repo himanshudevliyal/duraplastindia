@@ -16,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { useT } from "@/hooks/use-t";
 import { GLOBAL_LOCALE } from "@/utils/country-mapping";
 
 // "fr" => "Français" (the language's own name)
@@ -47,6 +48,7 @@ function readVersions(locale) {
 }
 
 export default function PageLanguageSwitcher({ className, align = "end" }) {
+  const t = useT();
   const locale = useLocale();
   const pathname = usePathname();
   const [versions, setVersions] = useState([]);
@@ -74,7 +76,7 @@ export default function PageLanguageSwitcher({ className, align = "end" }) {
           variant="outline"
           size="sm"
           className={cn("gap-1.5", className)}
-          aria-label="Change language"
+          aria-label={t("Change language")}
         >
           <Globe2 className="size-4" />
           <span className="uppercase">{current}</span>

@@ -92,6 +92,13 @@ const nextConfig = {
         destination: "https://www.duraplastindia.com/:path*",
         permanent: true,
       },
+      // FRP Roof Sheets was replaced by a new page on the global + African
+      // sites (other countries still show the old one)
+      ...["", "/:site(za|eg|ng|ma|dz|ke|tz)"].map((site) => ({
+        source: `${site}/product/rhino-tuff-frp-roof-sheets`,
+        destination: `${site}/product/rhino-tuff-frp-chemical-corrosion-resistant-roof-sheets`,
+        permanent: true,
+      })),
     ];
   },
 };

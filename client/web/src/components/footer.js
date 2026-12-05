@@ -21,6 +21,7 @@ import {
 } from "@/lib/data/footer-data";
 import Newsletter from "./newsletter";
 import { useMessages } from "next-intl";
+import { useT } from "@/hooks/use-t";
 
 
 const socialIcons = {
@@ -32,6 +33,7 @@ const socialIcons = {
 
 export function SiteFooter() {
   const footerText = useMessages()?.Footer?.text;
+  const t = useT();
   const year = new Date().getFullYear();
 
   return (
@@ -53,7 +55,9 @@ export function SiteFooter() {
 
             <p className="mt-4 max-w-sm text-[14px] leading-6 text-gray-400">
               {footerText ??
-                "Manufacturer and exporter of polycarbonate skylights, glazing panels and roof ventilation systems, engineered in India and installed worldwide."}
+                t(
+                  "Manufacturer and exporter of polycarbonate skylights, glazing panels and roof ventilation systems, engineered in India and installed worldwide.",
+                )}
             </p>
 
             <ul className="mt-5 space-y-3">
@@ -112,7 +116,7 @@ export function SiteFooter() {
           {/* Company */}
           <div>
             <h2 className="heading-h3-size text-lg font-semibold text-white">
-              Our Company
+              {t("Our Company")}
             </h2>
 
             <ul className="mt-4 space-y-3">
@@ -122,7 +126,7 @@ export function SiteFooter() {
                     href={link.href}
                     className="text-[14px] text-gray-400 transition hover:text-white"
                   >
-                    {link.label}
+                    {t(link.label)}
                   </Link>
                 </li>
               ))}
@@ -132,7 +136,7 @@ export function SiteFooter() {
           {/* Offices */}
           <div>
             <h2 className="heading-h3-size text-lg font-semibold text-white">
-              Our Offices
+              {t("Our Offices")}
             </h2>
 
             <div className="mt-4 space-y-4">
@@ -146,7 +150,7 @@ export function SiteFooter() {
                   <div className="text-[14px] leading-6 text-gray-400">
                     {office.label && (
                       <p className="font-semibold text-white">
-                        {office.label}
+                        {t(office.label)}
                       </p>
                     )}
 
@@ -169,12 +173,12 @@ export function SiteFooter() {
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 py-4 text-sm text-gray-400 md:flex-row">
           <div className="flex flex-wrap items-center justify-center gap-3 md:justify-start">
             <p>
-              &copy; {year} Dura Plast. All rights reserved.
+              &copy; {year} Dura Plast. {t("All rights reserved.")}
             </p>
           </div>
 
           <p>
-            Designed &amp; Developed by{" "}
+            {t("Designed & Developed by")}{" "}
             <a
               href="https://brandingwaale.com"
               target="_blank"

@@ -16,6 +16,7 @@ import { Section } from "@/components/layout/section";
 import Heading from "@/components/layout/heading";
 import { BreadcrumbBanner } from "@/components/ui/breadcrumb";
 import { canonical } from "@/lib/seo";
+import { getT } from "@/lib/ui-text";
 
 const envPolicy = [
   {
@@ -81,14 +82,15 @@ export default async function PolicyStatementPage({ params }) {
   const { locale } = await params;
   // Pages.policyStatement.h1 in messages/<locale>.json replaces the banner heading
   const h1 = (await getMessages({ locale })).Pages?.policyStatement?.h1;
+  const t = await getT(locale);
   return (
     <main>
       <BreadcrumbBanner
-        title={h1 ?? "Policy Statement"}
+        title={h1 ?? t("Policy Statement")}
         // backgroundImage="/img/banner/contact-banner.jpg"
         breadcrumbs={[
-          { label: "Home", href: "/" },
-          { label: "policy-statement" },
+          { label: t("Home"), href: "/" },
+          { label: t("policy-statement") },
         ]}
       />
 
@@ -110,29 +112,21 @@ export default async function PolicyStatementPage({ params }) {
 
               <div>
                 <span className="text-xs font-semibold uppercase tracking-[0.35em] text-red-700">
-                  Our Purpose
+                  {t("Our Purpose")}
                 </span>
                 <h2 className="heading-h3-size mt-1 text-3xl font-bold text-gray-900">
-                  Mission
+                  {t("Mission")}
                 </h2>
               </div>
             </div>
 
             <div className="relative z-10 space-y-5 text-[15px] leading-8 text-gray-600">
               <p>
-                To design, manufacture and export innovative, technologically
-                advanced skylighting, natural ventilation, specialized roofing
-                and light &amp; air solutions that create greener,
-                energy-efficient, carbon-neutral and environmentally responsible
-                buildings while improving the health, comfort and quality of
-                life of their occupants.
+                {t("To design, manufacture and export innovative, technologically advanced skylighting, natural ventilation, specialized roofing and light & air solutions that create greener, energy-efficient, carbon-neutral and environmentally responsible buildings while improving the health, comfort and quality of life of their occupants.")}
               </p>
 
               <p>
-                We are committed to engineering excellence, world-class
-                manufacturing, continuous innovation and responsible business
-                practices, delivering consistent quality, reliable solutions and
-                long-term value to customers and partners across global markets.
+                {t("We are committed to engineering excellence, world-class manufacturing, continuous innovation and responsible business practices, delivering consistent quality, reliable solutions and long-term value to customers and partners across global markets.")}
               </p>
             </div>
 
@@ -152,26 +146,19 @@ export default async function PolicyStatementPage({ params }) {
 
               <div>
                 <span className="text-xs font-semibold uppercase tracking-[0.35em] text-red-100">
-                  Our Future
+                  {t("Our Future")}
                 </span>
-                <h2 className="heading-h3-size mt-1 text-3xl font-bold">Vision</h2>
+                <h2 className="heading-h3-size mt-1 text-3xl font-bold">{t("Vision")}</h2>
               </div>
             </div>
 
             <div className="relative z-10 space-y-5 text-[15px] leading-8 text-red-50">
               <p>
-                To emerge as the world&apos;s largest, most valued and admired
-                company in skylighting, natural roof ventilation, specialized
-                roofing and light &amp; air solutions by 2050, setting global
-                benchmarks in innovation, sustainability, engineering and
-                manufacturing excellence.
+                {t("To emerge as the world's largest, most valued and admired company in skylighting, natural roof ventilation, specialized roofing and light & air solutions by 2050, setting global benchmarks in innovation, sustainability, engineering and manufacturing excellence.")}
               </p>
 
               <p>
-                We envision a future where industrial, commercial, institutional
-                and residential buildings across the world are greener, more
-                energy-efficient, environmentally responsible and designed to
-                enhance health, happiness and everyday comfort.
+                {t("We envision a future where industrial, commercial, institutional and residential buildings across the world are greener, more energy-efficient, environmentally responsible and designed to enhance health, happiness and everyday comfort.")}
               </p>
             </div>
 
@@ -182,9 +169,9 @@ export default async function PolicyStatementPage({ params }) {
 
       <Section id="environment-policy" className="bg-white ">
         <Heading
-          eyebrow="Environment Policy"
-          heading="Engineered on Sunlight and Wind, Without Consuming Power"
-          subheading="We recognize our responsibility to protect the environment and are committed to operating in a manner that supports sustainable development, energy efficiency, carbon neutrality and green building practices, in line with ISO 14001:2015."
+          eyebrow={t("Environment Policy")}
+          heading={t("Engineered on Sunlight and Wind, Without Consuming Power")}
+          subheading={t("We recognize our responsibility to protect the environment and are committed to operating in a manner that supports sustainable development, energy efficiency, carbon neutrality and green building practices, in line with ISO 14001:2015.")}
           className="mx-auto max-w-3xl"
           eyebrowClassName="justify-center"
           subheadingClassName="mx-auto mt-5 max-w-2xl"
@@ -200,10 +187,10 @@ export default async function PolicyStatementPage({ params }) {
                 <Icon className="h-5 w-5" strokeWidth={2} />
               </span>
               <h3 className="mt-4 text-[15px] font-semibold text-neutral-900">
-                {title}
+                {t(title)}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-neutral-600">
-                {body}
+                {t(body)}
               </p>
             </div>
           ))}
@@ -213,14 +200,12 @@ export default async function PolicyStatementPage({ params }) {
       <div className="border-t border-neutral-200 bg-neutral-950">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-6 py-10 sm:flex-row sm:items-center">
           <p className="max-w-xl text-sm leading-relaxed text-neutral-400">
-            This policy provides the framework for setting and reviewing
-            environmental objectives. It is implemented, maintained and
-            periodically reviewed by top management.
+            {t("This policy provides the framework for setting and reviewing environmental objectives. It is implemented, maintained and periodically reviewed by top management.")}
           </p>
           <div className="flex items-center gap-2 rounded-lg border-[1.5px] border-red-800/70 bg-red-950/40 px-4 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_10px_25px_-10px_rgba(220,38,38,0.5)]">
             <ShieldCheck className="h-4 w-4 text-red-400" />
             <span className="text-xs font-medium text-red-300">
-              ISO 14001:2015 · Environmental Management System
+              {t("ISO 14001:2015 · Environmental Management System")}
             </span>
           </div>
         </div>

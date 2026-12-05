@@ -1,6 +1,6 @@
 "use client";
 
-import { cloneElement, isValidElement, useId, useState } from "react";
+import { cloneElement, isValidElement, useId, useMemo, useState } from "react";
 import { useForm, useFormContext, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -8,6 +8,7 @@ import { z } from "zod";
 import { Button } from "../ui/button";
 import { cn } from "@/lib/utils";
 import { useCreateDistributorEnquiry } from "@/hooks/use-distributor-enquiry";
+import { useT } from "@/hooks/use-t";
 import {
   BUSINESS_TYPES,
   PRODUCTS_OF_INTEREST,
@@ -17,42 +18,43 @@ import {
 
 const trimmed = (message) => z.string().trim().min(1, message);
 
-const schema = z
+const makeSchema = (t) =>
+  z
   .object({
     // Company Information
-    company_name: trimmed("Company name is required"),
-    country: trimmed("Please select a country"),
-    city_region: trimmed("City / Region is required"),
+    company_name: trimmed(t("Company name is required")),
+    country: trimmed(t("Please select a country")),
+    city_region: trimmed(t("City / Region is required")),
     website: z
       .string()
       .trim()
       .refine(
         (v) => !v || /^(https?:\/\/)?([\w-]+\.)+[\w-]{2,}(\/\S*)?$/i.test(v),
-        "Enter a valid website (e.g. www.example.com)",
+        t("Enter a valid website (e.g. www.example.com)"),
       )
       .optional(),
-    business_type: z.array(z.string()).min(1, "Select at least one option"),
+    business_type: z.array(z.string()).min(1, t("Select at least one option")),
     business_type_other: z.string().trim().optional(),
 
     // Contact Information
-    contact_person: trimmed("Contact person is required"),
-    designation: trimmed("Designation is required"),
-    email: trimmed("Email address is required").email("Enter a valid email"),
-    mobile: trimmed("WhatsApp / mobile number is required")
-      .regex(/^[0-9+\-()\s]+$/, "Enter a valid number (digits, +, -, spaces)")
+    contact_person: trimmed(t("Contact person is required")),
+    designation: trimmed(t("Designation is required")),
+    email: trimmed(t("Email address is required")).email(t("Enter a valid email")),
+    mobile: trimmed(t("WhatsApp / mobile number is required"))
+      .regex(/^[0-9+\-()\s]+$/, t("Enter a valid number (digits, +, -, spaces)"))
       .refine(
         (v) => v.replace(/\D/g, "").length >= 7,
-        "Number must have at least 7 digits",
+        t("Number must have at least 7 digits"),
       ),
 
     // Business Information
     products_of_interest: z
       .array(z.string())
-      .min(1, "Select at least one product"),
+      .min(1, t("Select at least one product")),
     products_other: z.string().trim().optional(),
-    about_company: trimmed("Please tell us about your company").min(
+    about_company: trimmed(t("Please tell us about your company")).min(
       20,
-      "Please write at least 20 characters",
+      t("Please write at least 20 characters"),
     ),
     heard_from: z.array(z.string()).optional(),
     heard_from_other: z.string().trim().optional(),
@@ -62,14 +64,14 @@ const schema = z
       ctx.addIssue({
         code: "custom",
         path: ["business_type_other"],
-        message: "Please specify",
+        message: t("Please specify"),
       });
     }
     if (data.products_of_interest.includes("Other") && !data.products_other) {
       ctx.addIssue({
         code: "custom",
         path: ["products_other"],
-        message: "Please specify",
+        message: t("Please specify"),
       });
     }
   });
@@ -120,6 +122,7 @@ function Field({ label, required, error, children }) {
 
 // checkbox group bound to an array field (+ "Other" text box)
 function CheckboxGroup({ name, otherName, label, required, options }) {
+  const t = useT();
   const {
     register,
     watch,
@@ -156,7 +159,7 @@ function CheckboxGroup({ name, otherName, label, required, options }) {
               checked={selected.includes(option)}
               onChange={(e) => toggle(option, e.target.checked)}
             />
-            {option}
+            {t(option)}
           </label>
         ))}
       </div>
@@ -165,7 +168,7 @@ function CheckboxGroup({ name, otherName, label, required, options }) {
         <div className="mt-3 max-w-md">
           <input
             type="text"
-            placeholder="Please specify"
+            placeholder={t("Please specify")}
             className={cn(inputClass, { "border-red-500": errors[otherName] })}
             {...register(otherName)}
           />
@@ -187,6 +190,8 @@ function SectionTitle({ children }) {
 }
 
 export default function DistributorForm() {
+  const t = useT();
+  const schema = useMemo(() => makeSchema(t), [t]);
   const [serverError, setServerError] = useState("");
 
   const methods = useForm({
@@ -223,7 +228,7 @@ export default function DistributorForm() {
         onError: (error) => {
           setServerError(
             error?.response?.data?.message ||
-              "Something went wrong. Please try again.",
+              t("Something went wrong. Please try again."),
           );
         },
       },
@@ -234,12 +239,10 @@ export default function DistributorForm() {
     return (
       <div className="rounded-2xl border border-primary/20 bg-primary/5 p-8 text-center">
         <h3 className="text-xl font-semibold text-primary">
-          Thank you for your interest!
+          {t("Thank you for your interest!")}
         </h3>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">
-          We have received your distributor application. Our team will review
-          it and get back to you shortly. A confirmation has been sent to your
-          email address.
+          {t("We have received your distributor application. Our team will review it and get back to you shortly. A confirmation has been sent to your email address.")}
         </p>
         <Button
           type="button"
@@ -247,7 +250,7 @@ export default function DistributorForm() {
           className="mt-6"
           onClick={() => resetMutation()}
         >
-          Submit another application
+          {t("Submit another application")}
         </Button>
       </div>
     );
@@ -258,17 +261,17 @@ export default function DistributorForm() {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-10" noValidate>
         {/* Company Information */}
         <div className="space-y-5">
-          <SectionTitle>Company Information</SectionTitle>
+          <SectionTitle>{t("Company Information")}</SectionTitle>
 
           <div className="grid gap-5 sm:grid-cols-2">
             <Field
-              label="Company Name"
+              label={t("Company Name")}
               required
               error={errors.company_name}
             >
               <input
                 type="text"
-                placeholder="Enter Company Name"
+                placeholder={t("Enter Company Name")}
                 className={cn(inputClass, {
                   "border-red-500": errors.company_name,
                 })}
@@ -276,26 +279,26 @@ export default function DistributorForm() {
               />
             </Field>
 
-            <Field label="Country" required error={errors.country}>
+            <Field label={t("Country")} required error={errors.country}>
               <select
                 className={cn(inputClass, {
                   "border-red-500": errors.country,
                 })}
                 {...register("country")}
               >
-                <option value="">Select Country</option>
+                <option value="">{t("Select Country")}</option>
                 {COUNTRIES.map((country) => (
                   <option key={country} value={country}>
-                    {country}
+                    {t(country)}
                   </option>
                 ))}
               </select>
             </Field>
 
-            <Field label="City / Region" required error={errors.city_region}>
+            <Field label={t("City / Region")} required error={errors.city_region}>
               <input
                 type="text"
-                placeholder="Enter City / Region"
+                placeholder={t("Enter City / Region")}
                 className={cn(inputClass, {
                   "border-red-500": errors.city_region,
                 })}
@@ -303,10 +306,10 @@ export default function DistributorForm() {
               />
             </Field>
 
-            <Field label="Company Website" error={errors.website}>
+            <Field label={t("Company Website")} error={errors.website}>
               <input
                 type="text"
-                placeholder="Enter Website"
+                placeholder={t("Enter Website")}
                 className={cn(inputClass, {
                   "border-red-500": errors.website,
                 })}
@@ -318,7 +321,7 @@ export default function DistributorForm() {
           <CheckboxGroup
             name="business_type"
             otherName="business_type_other"
-            label="Business Type"
+            label={t("Business Type")}
             required
             options={BUSINESS_TYPES}
           />
@@ -326,17 +329,17 @@ export default function DistributorForm() {
 
         {/* Contact Information */}
         <div className="space-y-5">
-          <SectionTitle>Contact Information</SectionTitle>
+          <SectionTitle>{t("Contact Information")}</SectionTitle>
 
           <div className="grid gap-5 sm:grid-cols-2">
             <Field
-              label="Contact Person"
+              label={t("Contact Person")}
               required
               error={errors.contact_person}
             >
               <input
                 type="text"
-                placeholder="Full Name"
+                placeholder={t("Full Name")}
                 className={cn(inputClass, {
                   "border-red-500": errors.contact_person,
                 })}
@@ -344,10 +347,10 @@ export default function DistributorForm() {
               />
             </Field>
 
-            <Field label="Designation" required error={errors.designation}>
+            <Field label={t("Designation")} required error={errors.designation}>
               <input
                 type="text"
-                placeholder="Job Title"
+                placeholder={t("Job Title")}
                 className={cn(inputClass, {
                   "border-red-500": errors.designation,
                 })}
@@ -355,23 +358,23 @@ export default function DistributorForm() {
               />
             </Field>
 
-            <Field label="Email Address" required error={errors.email}>
+            <Field label={t("Email Address")} required error={errors.email}>
               <input
                 type="email"
-                placeholder="Email Address"
+                placeholder={t("Email Address")}
                 className={cn(inputClass, { "border-red-500": errors.email })}
                 {...register("email")}
               />
             </Field>
 
             <Field
-              label="WhatsApp / Mobile Number"
+              label={t("WhatsApp / Mobile Number")}
               required
               error={errors.mobile}
             >
               <input
                 type="tel"
-                placeholder="Contact Number (with country code)"
+                placeholder={t("Contact Number (with country code)")}
                 className={cn(inputClass, { "border-red-500": errors.mobile })}
                 {...register("mobile")}
               />
@@ -381,24 +384,24 @@ export default function DistributorForm() {
 
         {/* Business Information */}
         <div className="space-y-6">
-          <SectionTitle>Business Information</SectionTitle>
+          <SectionTitle>{t("Business Information")}</SectionTitle>
 
           <CheckboxGroup
             name="products_of_interest"
             otherName="products_other"
-            label="Products of Interest"
+            label={t("Products of Interest")}
             required
             options={PRODUCTS_OF_INTEREST}
           />
 
           <Field
-            label="Briefly tell us about your company and your business activities"
+            label={t("Briefly tell us about your company and your business activities")}
             required
             error={errors.about_company}
           >
             <textarea
               rows={6}
-              placeholder="Message"
+              placeholder={t("Message")}
               className={cn("w-full rounded-2xl border bg-white p-5", {
                 "border-red-500": errors.about_company,
               })}
@@ -409,7 +412,7 @@ export default function DistributorForm() {
           <CheckboxGroup
             name="heard_from"
             otherName="heard_from_other"
-            label="How did you hear about us?"
+            label={t("How did you hear about us?")}
             options={HEARD_FROM}
           />
         </div>
@@ -443,7 +446,7 @@ export default function DistributorForm() {
             className="bg-primary text-white"
             disabled={isPending}
           >
-            {isPending ? "Submitting..." : "Submit Application"}
+            {isPending ? t("Submitting...") : t("Submit Application")}
           </Button>
         </div>
       </form>

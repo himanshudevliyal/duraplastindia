@@ -12,6 +12,7 @@ import {
 import { cn } from "@/lib/utils";
 import Heading from "@/components/layout/heading";
 import { Section } from "@/components/layout/section";
+import { useT } from "@/hooks/use-t";
 
 const ACCENT = "#e11d2e";
 const INK = "#141414";
@@ -22,66 +23,56 @@ const milestones = [
   {
     year: "2010",
     icon: Factory,
-    text: <>Started off with Extrusion of Polycarbonate Sheets at Faridabad</>,
+    text: "Started off with Extrusion of Polycarbonate Sheets at Faridabad",
   },
   {
     year: "2012",
     icon: Wind,
-    text: (
-      <>
-        Entered the field of natural industrial roof ventilation and specialized
-        roofing
-      </>
-    ),
+    text: "Entered the field of natural industrial roof ventilation and specialized roofing",
   },
   {
     year: "2015",
     icon: Building2,
-    text: (
-      <>
-        Diversified into the business of Architectural Skylights, Sidelights
-        &amp; Glazings by setting up of a new state of the art Plant at{" "}
-        <strong style={{ color: INK }}>Samaghogha</strong>
-      </>
-    ),
+    text: "Diversified into the business of Architectural Skylights, Sidelights & Glazings by setting up of a new state of the art Plant at **Samaghogha**",
   },
   {
     year: "2016",
     icon: Globe2,
-    text: (
-      <>
-        Executed the first overseas project in{" "}
-        <strong style={{ color: INK }}>Nigeria</strong> and subsequently
-        expanded our international footprint by executing several prestigious
-        skylighting and roofing projects
-      </>
-    ),
+    text: "Executed the first overseas project in **Nigeria** and subsequently expanded our international footprint by executing several prestigious skylighting and roofing projects",
   },
   {
     year: "2019",
     icon: Warehouse,
-    text: (
-      <>
-        Set up another state-of-the-art production facility at{" "}
-        <strong style={{ color: INK }}>Vapi</strong> at an investment of{" "}
-        <strong style={{ color: INK }}>50</strong> Million USD
-      </>
-    ),
+    text: "Set up another state-of-the-art production facility at **Vapi** at an investment of **50** Million USD",
   },
   {
     year: "2020",
     icon: Trophy,
-    text: <>Reached the 100 Billion USD Sales Volume</>,
+    text: "Reached the 100 Billion USD Sales Volume",
   },
 ];
 
+// "plain **bold** plain" => bold in the dark ink colour
+function renderText(text) {
+  return text.split("**").map((part, i) =>
+    i % 2 ? (
+      <strong key={i} style={{ color: INK }}>
+        {part}
+      </strong>
+    ) : (
+      part
+    ),
+  );
+}
+
 export function CompanyTimeline({ items = milestones, className }) {
+  const t = useT();
   return (
     <Section className="bg-white">
       <Heading
-        eyebrow="Our Philosophy"
-        heading="Driven by Purpose, Defined by Excellence"
-        subheading="Our vision, mission, customer-first approach, and core values guide every innovation, partnership, and solution we deliver to create sustainable, high-performance building systems for projects worldwide."
+        eyebrow={t("Our Philosophy")}
+        heading={t("Driven by Purpose, Defined by Excellence")}
+        subheading={t("Our vision, mission, customer-first approach, and core values guide every innovation, partnership, and solution we deliver to create sustainable, high-performance building systems for projects worldwide.")}
         eyebrowClassName="justify-center"
         subheadingClassName="mx-auto mt-5 max-w-3xl text-base leading-relaxed text-muted-foreground"
       />
@@ -104,7 +95,7 @@ export function CompanyTimeline({ items = milestones, className }) {
                 <IconDot icon={item.icon} />
 
                 <div className="pl-14 sm:hidden">
-                  <TimelineCard year={item.year} text={item.text} />
+                  <TimelineCard year={item.year} text={typeof item.text === "string" ? renderText(t(item.text)) : item.text} />
                 </div>
 
                 <div
@@ -116,7 +107,7 @@ export function CompanyTimeline({ items = milestones, className }) {
                   {isLeft && (
                     <TimelineCard
                       year={item.year}
-                      text={item.text}
+                      text={typeof item.text === "string" ? renderText(t(item.text)) : item.text}
                       align="right"
                     />
                   )}
@@ -130,7 +121,7 @@ export function CompanyTimeline({ items = milestones, className }) {
                   {!isLeft && (
                     <TimelineCard
                       year={item.year}
-                      text={item.text}
+                      text={typeof item.text === "string" ? renderText(t(item.text)) : item.text}
                       align="left"
                     />
                   )}

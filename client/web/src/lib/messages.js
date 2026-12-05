@@ -5,7 +5,7 @@
 
 // Only these namespaces are sent to client components (see layout.js).
 // Page copy (Home, About, Seo, Schema) is read on the server and passed as props.
-export const CLIENT_NAMESPACES = ["Hero", "Footer"];
+export const CLIENT_NAMESPACES = ["Hero", "Footer", "Ui"];
 
 export function pickMessages(messages, keys) {
   return Object.fromEntries(

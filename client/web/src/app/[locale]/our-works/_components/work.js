@@ -6,8 +6,10 @@ import FilterBar from "./FilterBar";
 import { WorkCard } from "@/home/our-work";
 import { workProjects } from "@/lib/data/work-data";
 import { Section } from "@/components/layout/section";
+import { useT } from "@/hooks/use-t";
 
 export default function ProjectsPage() {
+  const t = useT();
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
 
@@ -47,17 +49,17 @@ export default function ProjectsPage() {
           options={[
             {
               value: "all",
-              label: "All",
+              label: t("All"),
               count: counts.all,
             },
             {
               value: "commercial",
-              label: "Commercial",
+              label: t("Commercial"),
               count: counts.commercial,
             },
             {
               value: "industrial",
-              label: "Industrial",
+              label: t("Industrial"),
               count: counts.industrial,
             },
           ]}
@@ -68,7 +70,7 @@ export default function ProjectsPage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search project or country..."
+            placeholder={t("Search project or country...")}
             className="w-full rounded-full border border-[#E4E1DA] bg-white py-2.5 pl-4 pr-10 text-sm text-[#191D22] placeholder:text-[#9BA0A6] outline-none focus:border-[#C1602E]/40"
           />
 
@@ -82,7 +84,7 @@ export default function ProjectsPage() {
       {filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[#E4E1DA] py-20 text-center">
           <p className="text-[15px] text-[#6B7178]">
-            No projects found. Try changing the search or filter.
+            {t("No projects found. Try changing the search or filter.")}
           </p>
         </div>
       ) : (

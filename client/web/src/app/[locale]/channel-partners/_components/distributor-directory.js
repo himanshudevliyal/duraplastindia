@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Fraunces, Inter } from "next/font/google";
 import { useChannelPartners } from "@/hooks/channel-partner";
+import { useT } from "@/hooks/use-t";
 import { Toast } from "radix-ui";
 import {
   Search,
@@ -31,6 +32,7 @@ function isoCode(iso) {
 }
 
 export default function DistributorDirectory() {
+  const t = useT();
   const { data: rawData, isLoading, isError, error } = useChannelPartners();
   const [query, setQuery] = useState("");
   const [region, setRegion] = useState("All");
@@ -180,7 +182,7 @@ export default function DistributorDirectory() {
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search by country, company or region..."
+                  placeholder={t("Search by country, company or region...")}
                   className="dd-search w-full pl-9 pr-3 py-2.5 rounded-lg text-sm"
                   style={{
                     background: "var(--dd-surface)",
@@ -197,7 +199,7 @@ export default function DistributorDirectory() {
                     data-active={region === r}
                     className="dd-btn-reset dd-pill shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium"
                   >
-                    {r}
+                    {t(r)}
                   </button>
                 ))}
               </div>
@@ -212,7 +214,7 @@ export default function DistributorDirectory() {
                 style={{ color: "var(--dd-muted)" }}
               >
                 <Building2 className="w-10 h-10 mx-auto mb-3 opacity-40" />
-                <p>No distributors match your search.</p>
+                <p>{t("No distributors match your search.")}</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -237,6 +239,7 @@ export default function DistributorDirectory() {
 }
 
 function LoadingState() {
+  const t = useT();
   return (
     <div className="dd-root min-h-[60vh] flex flex-col items-center justify-center gap-3 px-4">
       <div
@@ -247,22 +250,23 @@ function LoadingState() {
         }}
       />
       <p className="text-sm" style={{ color: "var(--dd-muted)" }}>
-        Loading distributors...
+        {t("Loading distributors...")}
       </p>
     </div>
   );
 }
 
 function ErrorState({ error }) {
+  const t = useT();
   console.error(error);
   return (
     <div className="dd-root">
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-2 px-4 text-center">
         <p className="font-semibold" style={{ color: "var(--dd-accent)" }}>
-          Something went wrong
+          {t("Something went wrong")}
         </p>
         <p className="text-sm" style={{ color: "var(--dd-muted)" }}>
-          {error?.message || "Failed to load channel partners."}
+          {error?.message || t("Failed to load channel partners.")}
         </p>
       </div>
       <Toast.Provider swipeDirection="right">
@@ -278,13 +282,13 @@ function ErrorState({ error }) {
             className="text-sm font-semibold"
             style={{ color: "var(--dd-accent)" }}
           >
-            Failed to load data
+            {t("Failed to load data")}
           </Toast.Title>
           <Toast.Description
             className="text-xs"
             style={{ color: "var(--dd-muted)" }}
           >
-            {error?.message || "Please try again later."}
+            {error?.message || t("Please try again later.")}
           </Toast.Description>
         </Toast.Root>
         <Toast.Viewport />
@@ -293,6 +297,7 @@ function ErrorState({ error }) {
   );
 }
 function DistributorCard({ d, onClick }) {
+  const t = useT();
   const code = isoCode(d.iso);
 
   return (
@@ -332,7 +337,7 @@ function DistributorCard({ d, onClick }) {
       <div className="mt-5">
         <div className="mb-1 flex items-center gap-2 text-gray-500">
           <Building2 className="h-4 w-4" />
-          <span className="text-xs uppercase tracking-wider">Distributor</span>
+          <span className="text-xs uppercase tracking-wider">{t("Distributor")}</span>
         </div>
 
         <p className="line-clamp-2 text-sm font-medium text-gray-800">
@@ -363,14 +368,14 @@ function DistributorCard({ d, onClick }) {
       <div className="mt-6 flex items-center justify-between border-t pt-4">
         {d.map_iframe ? (
           <span className="rounded-full bg-green-100 px-2 py-1 text-[11px] font-medium text-green-700">
-            Map Available
+            {t("Map Available")}
           </span>
         ) : (
           <span />
         )}
 
         <span className="flex items-center gap-1 text-sm font-semibold text-[var(--dd-primary)] transition-all group-hover:translate-x-1">
-          View Details
+          {t("View Details")}
           <ChevronRight className="h-4 w-4" />
         </span>
       </div>
@@ -379,6 +384,7 @@ function DistributorCard({ d, onClick }) {
 }
 
 function DetailModal({ d, onClose }) {
+  const t = useT();
   const createdDate = d.created_at
     ? new Date(d.created_at).toLocaleDateString("en-IN", {
         day: "numeric",
@@ -436,7 +442,7 @@ function DetailModal({ d, onClose }) {
             type="button"
             onClick={onClose}
             className="dd-btn-reset shrink-0 rounded-full p-1.5 hover:bg-white/20 transition-colors"
-            aria-label="Close"
+            aria-label={t("Close")}
           >
             <X className="w-5 h-5" />
           </button>
@@ -444,21 +450,21 @@ function DetailModal({ d, onClose }) {
 
         <div className="p-5 sm:p-6 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <InfoRow icon={Globe2} label="Region" value={d.region || "—"} />
+            <InfoRow icon={Globe2} label={t("Region")} value={d.region || "—"} />
             <InfoRow
               icon={Building2}
-              label="Company"
+              label={t("Company")}
               value={d.company || "—"}
             />
             <InfoRow
               icon={Phone}
-              label="Mobile"
+              label={t("Mobile")}
               value={d.mobile || "—"}
               href={d.mobile ? `tel:${d.mobile}` : null}
             />
             <InfoRow
               icon={Mail}
-              label="Email"
+              label={t("Email")}
               value={d.email || "—"}
               href={d.email ? `mailto:${d.email}` : null}
             />
@@ -470,7 +476,7 @@ function DetailModal({ d, onClose }) {
                 className="text-xs font-semibold uppercase tracking-wide mb-2"
                 style={{ color: "var(--dd-muted)" }}
               >
-                Location
+                {t("Location")}
               </p>
               <div
                 className="dd-map-wrap rounded-xl overflow-hidden"
@@ -490,7 +496,7 @@ function DetailModal({ d, onClose }) {
               }}
             >
               <MapPin className="w-6 h-6 mx-auto mb-2 opacity-40" />
-              Map not available for this distributor
+              {t("Map not available for this distributor")}
             </div>
           )}
         </div>

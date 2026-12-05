@@ -8,11 +8,18 @@ export const messagesBase = (locale) => (locale === GLOBAL_LOCALE ? "global" : l
 
 export async function loadLangMessages(locale, lang) {
   if (!lang || !/^[a-z]{2,3}$/.test(lang)) return null;
+  let own = null;
   try {
-    return (await import(`../../messages/${messagesBase(locale)}.${lang}.json`)).default;
+    own = (await import(`../../messages/${messagesBase(locale)}.${lang}.json`)).default;
   } catch {
     return null;
   }
+  // page texts shared by every country of this language (messages/_ui.<lang>.json)
+  let ui = null;
+  try {
+    ui = (await import(`../../messages/_ui.${lang}.json`)).default;
+  } catch {}
+  return ui ? { ...own, Ui: { ...ui, ...own.Ui } } : own;
 }
 
 // deep merge: language texts over the default texts

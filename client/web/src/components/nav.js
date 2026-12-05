@@ -14,6 +14,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { useLocale } from "next-intl";
+import { useT } from "@/hooks/use-t";
 
 import { useProductPages } from "@/hooks/use-product-pages";
 import { useCategories } from "@/hooks/use-categories";
@@ -53,6 +54,7 @@ const SOCIALS = [
 
 export function SiteHeader() {
   const locale = useLocale();
+  const t = useT();
   const pathname = usePathname();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -160,34 +162,34 @@ export function SiteHeader() {
       .filter((category) => category.products.length > 0);
 
     return [
-      { id: "home", label: "Home", href: homeHref },
-      { id: "about", label: "About Us", href: `${prefix}/about` },
+      { id: "home", label: t("Home"), href: homeHref },
+      { id: "about", label: t("About Us"), href: `${prefix}/about` },
       {
         id: "products",
-        label: "Products",
+        label: t("Products"),
         href: `${prefix}/product`,
         categories: productCategories,
       },
-      { id: "gallery", label: "Project Gallery", href: `${prefix}/our-works` },
+      { id: "gallery", label: t("Project Gallery"), href: `${prefix}/our-works` },
       {
         id: "partners",
-        label: "Channel Partners",
+        label: t("Channel Partners"),
         href: `${prefix}/channel-partners`,
       },
     ];
-  }, [products, categories, country, prefix, homeHref]);
+  }, [products, categories, country, prefix, homeHref, t]);
 
   const topItems = useMemo(
     () => [
       {
         id: "become-a-distributor",
-        label: "Become a Distributor",
+        label: t("Become a Distributor"),
         href: `${prefix}/become-a-distributor`,
         highlight: true,
       },
-      { id: "contact", label: "Contact Us", href: `${prefix}/contact` },
+      { id: "contact", label: t("Contact Us"), href: `${prefix}/contact` },
     ],
-    [prefix],
+    [prefix, t],
   );
 
   const isActive = (href) => {
@@ -305,7 +307,7 @@ export function SiteHeader() {
             `}
           >
             {/* Logo */}
-            <Link href={homeHref} className="shrink-0" aria-label="Dura Plast home">
+            <Link href={homeHref} className="shrink-0" aria-label={t("Dura Plast home")}>
               <Image
                 src="/logo.png"
                 alt="Dura Plast"
@@ -321,7 +323,7 @@ export function SiteHeader() {
             {/* ================= DESKTOP NAV ================= */}
             <nav
               className="hidden items-center justify-center gap-1 lg:flex xl:gap-2"
-              aria-label="Main"
+              aria-label={t("Main")}
             >
               {navItems.map((item) => {
                 const hasMenu = item.categories?.length > 0;
@@ -449,7 +451,7 @@ export function SiteHeader() {
                 href={`${prefix}/contact`}
                 className="group hidden items-center gap-2 rounded-full bg-red-700 py-3 pl-6 pr-5 text-[14px] font-semibold text-white shadow-lg shadow-red-900/30 transition-colors hover:bg-red-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:inline-flex"
               >
-                Get a Quote
+                {t("Get a Quote")}
                 <ArrowRight
                   size={16}
                   className="transition-transform duration-200 group-hover:translate-x-1"
@@ -459,7 +461,7 @@ export function SiteHeader() {
               <button
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:bg-white/10 lg:hidden"
                 onClick={() => setIsOpen(true)}
-                aria-label="Open menu"
+                aria-label={t("Open menu")}
                 aria-expanded={isOpen}
               >
                 <Menu size={20} />
@@ -497,14 +499,14 @@ export function SiteHeader() {
           <button
             className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 text-white"
             onClick={() => setIsOpen(false)}
-            aria-label="Close menu"
+            aria-label={t("Close menu")}
           >
             <X size={20} />
           </button>
         </div>
 
         {/* Navigation */}
-        <nav className="flex flex-col px-5 pt-2" aria-label="Mobile">
+        <nav className="flex flex-col px-5 pt-2" aria-label={t("Mobile")}>
           {[...navItems, ...topItems].map((item) => {
             const hasMenu = item.categories?.length > 0;
             const active = isActive(item.href);
@@ -538,7 +540,7 @@ export function SiteHeader() {
                   {hasMenu && (
                     <button
                       onClick={() => toggleMobileMenu(item.id)}
-                      aria-label={`Toggle ${item.label} submenu`}
+                      aria-label={t("Toggle {name} submenu", { name: item.label })}
                       aria-expanded={expandedMenu === item.id}
                       className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 text-white"
                     >
@@ -556,7 +558,7 @@ export function SiteHeader() {
                 {expandedMenu === item.id && hasMenu && (
                   <div className="mb-4 rounded-2xl bg-white/[0.04] px-4 py-1">
                     {isLoading ? (
-                      <div className="py-4 text-sm text-white/50">Loading...</div>
+                      <div className="py-4 text-sm text-white/50">{t("Loading...")}</div>
                     ) : (
                       item.categories.map((category) => (
                         <div
@@ -574,7 +576,7 @@ export function SiteHeader() {
 
                             <button
                               onClick={() => toggleMobileCategory(category.id)}
-                              aria-label={`Toggle ${category.title} products`}
+                              aria-label={t("Toggle {name} products", { name: category.title })}
                               aria-expanded={expandedCategory === category.id}
                               className="flex h-7 shrink-0 items-center gap-1 rounded-full border border-white/20 pl-2.5 pr-1.5 text-[11px] text-white/70"
                             >
@@ -616,7 +618,7 @@ export function SiteHeader() {
             onClick={() => setIsOpen(false)}
             className="mt-6 flex items-center justify-center gap-2 rounded-full bg-red-700 px-7 py-3.5 text-sm font-semibold text-white"
           >
-            Get a Quote
+            {t("Get a Quote")}
             <ArrowRight size={16} />
           </Link>
         </nav>
@@ -624,7 +626,7 @@ export function SiteHeader() {
         {/* ================= CONTACT INFO ================= */}
         <div className="mt-auto px-5 pb-8 pt-10">
           <h4 className="mb-4 text-base font-bold text-white sm:text-lg">
-            Contact Info
+            {t("Contact Info")}
           </h4>
 
           <p className="mb-4 text-[13px] leading-relaxed text-white/70 sm:text-sm">
