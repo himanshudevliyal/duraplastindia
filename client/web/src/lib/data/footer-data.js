@@ -30,7 +30,7 @@ export const footerUsefulLinks = [
   { label: "Channel Partners", href: "/channel-partners" },
 
   { label: "Blogs", href: "/blog" },
-  { label: "Career", href: "/career" },
+  { label: "Privacy Policy", href: "/privacy" },
 ];
 
 // Not provided yet — placeholder links, safe to edit/replace later.

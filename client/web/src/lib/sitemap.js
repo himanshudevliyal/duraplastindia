@@ -37,6 +37,7 @@ const STATIC_PATHS = [
   "/our-begining",
   "/channel-partners",
   "/policy-statement",
+  "/privacy",
   "/become-a-distributor",
 ];
 

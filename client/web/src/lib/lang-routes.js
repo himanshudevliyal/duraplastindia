@@ -24,6 +24,7 @@ const STATIC_SEGMENTS = new Set([
   "our-begining",
   "channel-partners",
   "policy-statement",
+  "privacy",
   "become-a-distributor",
   "login",
 ]);
