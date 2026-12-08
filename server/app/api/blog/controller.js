@@ -1,6 +1,5 @@
 "use strict";
 import table from "../../db/models.js";
-import slugify from "slugify";
 import { StatusCodes } from "http-status-codes";
 import { cleanupFiles } from "../../helpers/cleanup-files.js";
 import { sequelize } from "../../db/postgres.js";
@@ -9,37 +8,30 @@ import { z } from "zod";
 import auth from "../../helpers/auth.js";
 import constants from "../../lib/constants/index.js";
 import {
-  clashMessage,
-  cleanTranslations,
-  findSlugClashes,
-} from "../../helpers/translations.js";
+  findSiteSlugClashes,
+  prepareSiteContent,
+} from "../../helpers/site-content.js";
 
-// URL slug from the form, or from the title when left empty
-const normalizeSlug = (body) =>
-  slugify(String(body.slug || body.title || ""), { lower: true, strict: true });
+// Site tabs (city + country_content, see helpers/site-content.js): checks
+// them and copies the primary tab into the base fields. A slug is unique per
+// site (/za/blog/x once; /ma/blog/x may be another blog).
+// => null when fine, else { code, message }.
+const checkSites = async (req, ownId) => {
+  const invalid = prepareSiteContent(req.body);
+  if (invalid) return { code: StatusCodes.BAD_REQUEST, message: invalid };
 
-// another blog already uses this slug?
-const slugTaken = async (slug, ownId) => {
-  const [rows] = await sequelize.query(
-    `SELECT id FROM "${constants.models.BLOG_TABLE}"
-      WHERE slug = :slug AND (CAST(:ownId AS uuid) IS NULL OR id <> CAST(:ownId AS uuid))
-      LIMIT 1`,
-    { replacements: { slug, ownId: ownId ?? null } },
-  );
-  return rows.length > 0;
-};
-const SLUG_TAKEN = { message: "Another blog already uses this URL slug." };
-
-// language versions: clean them; null when fine, else the clash message
-const checkTranslations = async (req, ownId) => {
-  req.body.translations = cleanTranslations(req.body.translations);
-  const clashes = await findSlugClashes(
+  const clashes = await findSiteSlugClashes(
     sequelize,
     constants.models.BLOG_TABLE,
-    req.body.translations,
+    req.body.country_content,
     ownId,
   );
-  return clashes.length ? clashMessage(clashes) : null;
+  return clashes.length
+    ? {
+        code: StatusCodes.CONFLICT,
+        message: `URL slug already used by another blog: ${clashes.join(", ")}`,
+      }
+    : null;
 };
 
 export const schema = z.object({
@@ -53,10 +45,10 @@ export const schema = z.object({
   jsonld_schema: z.any().optional(),
   status: z.enum(["active", "draft"]).optional(),
 
-  // exactly one site: "Global" (main site) or one country
+  // sites: "Global" (main site) and / or countries, each with its own tab
   city: z
     .array(z.string())
-    .length(1, "Select one country (or Global)."),
+    .min(1, "Select Global and/or at least 1 country."),
   faq: z
     .array(
       z.object({
@@ -89,18 +81,10 @@ export const schema = z.object({
 
 const create = async (req, res) => {
   try {
-    req.body.slug = normalizeSlug(req.body);
-    if (!req.body.slug) {
-      return res.code(StatusCodes.BAD_REQUEST).send({ message: "Slug is required." });
-    }
-    if (await slugTaken(req.body.slug)) {
-      return res.code(StatusCodes.CONFLICT).send(SLUG_TAKEN);
-    }
+    const problem = await checkSites(req);
+    if (problem) return res.code(problem.code).send({ message: problem.message });
 
-    const validateData = schema.parse(req.body);
-
-    const clash = await checkTranslations(req);
-    if (clash) return res.code(StatusCodes.CONFLICT).send({ message: clash });
+    schema.parse(req.body);
 
     await table.BlogModel.create(req);
 
@@ -122,23 +106,10 @@ const updateById = async (req, res) => {
         .send({ message: "Blog not found!" });
     }
 
-    req.body.slug = normalizeSlug(req.body);
-    if (!req.body.slug) {
+    const problem = await checkSites(req, record.id);
+    if (problem) {
       await transaction.rollback();
-      return res.code(StatusCodes.BAD_REQUEST).send({ message: "Slug is required." });
-    }
-    if (await slugTaken(req.body.slug, record.id)) {
-      await transaction.rollback();
-      return res.code(StatusCodes.CONFLICT).send(SLUG_TAKEN);
-    }
-
-    // one site per blog (full schema is only applied on create)
-    schema.pick({ city: true }).parse(req.body);
-
-    const clash = await checkTranslations(req, record.id);
-    if (clash) {
-      await transaction.rollback();
-      return res.code(StatusCodes.CONFLICT).send({ message: clash });
+      return res.code(problem.code).send({ message: problem.message });
     }
 
     const documentsToDelete = [];

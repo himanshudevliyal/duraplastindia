@@ -67,6 +67,23 @@ export const applyCountrySeo = (record, rawCountry) => {
   };
 };
 
+// ================= Site of a blog / custom page =================
+// Blogs and custom pages belong to one site: city = ["Global"] or
+// ["South Africa"] (old rows with no country = Global). Slugs are unique per
+// site: /za/blog/x and /ma/blog/x may be two different blogs.
+
+// lowercase site name for SQL :site (from the form's city or ?country=)
+export const siteKey = (value) => {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return normalizeCountry(raw || "Global");
+};
+
+// SQL condition: the row (table alias) is on site :site
+export const SITE_MATCH_SQL = (alias) => `EXISTS (
+        SELECT 1 FROM unnest(CASE WHEN COALESCE(cardinality(${alias}.city), 0) = 0
+          THEN ARRAY['Global']::varchar[] ELSE ${alias}.city END) site
+        WHERE lower(site) = :site)`;
+
 // ================= Country-wise content (product pages) =================
 // "Global" = the main site (no URL prefix). Selected like a country.
 export const GLOBAL_COUNTRY = "Global";

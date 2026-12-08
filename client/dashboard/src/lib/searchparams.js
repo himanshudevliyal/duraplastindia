@@ -9,6 +9,9 @@ export const searchParams = {
   limit: parseAsInteger.withDefault(10),
   q: parseAsString,
   categories: parseAsString,
+  // list country filter (components/site-list.jsx)
+  country: parseAsString,
+  status: parseAsString,
   role: parseAsString,
   start_date: parseAsString,
   end_date: parseAsString,

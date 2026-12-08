@@ -140,14 +140,18 @@ export async function getLocaleEntries(locale) {
     );
   }
 
+  // blogs / custom pages: every site has its own slug (site_titles[site])
+  const siteTab = (item) => item.site_titles?.[country] ?? null;
+
   for (const blog of blogs) {
     if (!blog?.slug) continue;
     if (!isShownInCountry(blog.city, country)) continue;
+    const tab = siteTab(blog);
     entries.push({
-      loc: absolute(locale, `/blog/${blog.slug}`),
+      loc: absolute(locale, `/blog/${tab?.slug || blog.slug}`),
       lastmod: lastmod(blog),
     });
-    addVersions(blog.translation_slugs, "/blog", blog);
+    addVersions(tab ? tab.translation_slugs : blog.translation_slugs, "/blog", blog);
   }
 
   for (const solution of solutions) {
@@ -164,11 +168,12 @@ export async function getLocaleEntries(locale) {
   for (const page of customPages) {
     if (!page?.slug) continue;
     if (!isShownInCountry(page.city, country)) continue;
+    const tab = siteTab(page);
     entries.push({
-      loc: absolute(locale, `/${page.slug}`),
+      loc: absolute(locale, `/${tab?.slug || page.slug}`),
       lastmod: lastmod(page),
     });
-    addVersions(page.translation_slugs, "", page);
+    addVersions(tab ? tab.translation_slugs : page.translation_slugs, "", page);
   }
 
   // no duplicate URLs

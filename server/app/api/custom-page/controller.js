@@ -1,6 +1,5 @@
 "use strict";
 import table from "../../db/models.js";
-import slugify from "slugify";
 import { StatusCodes } from "http-status-codes";
 import { cleanupFiles } from "../../helpers/cleanup-files.js";
 import { sequelize } from "../../db/postgres.js";
@@ -9,10 +8,9 @@ import { z } from "zod";
 import auth from "../../helpers/auth.js";
 import constants from "../../lib/constants/index.js";
 import {
-  clashMessage,
-  cleanTranslations,
-  findSlugClashes,
-} from "../../helpers/translations.js";
+  findSiteSlugClashes,
+  prepareSiteContent,
+} from "../../helpers/site-content.js";
 
 // Custom pages live at the website root (/<slug>), so a slug must not take
 // the place of an existing website route or a country prefix.
@@ -76,11 +74,10 @@ export const schema = z.object({
   meta_keywords: z.string().optional(),
   jsonld_schema: z.any().optional(),
   status: z.enum(["active", "draft"]).optional(),
-  // countries the page is shown in; empty => every country
-  // exactly one site: "Global" (main site) or one country
+  // sites: "Global" (main site) and / or countries, each with its own tab
   city: z
     .array(z.string())
-    .length(1, "Select one country (or Global)."),
+    .min(1, "Select Global and/or at least 1 country."),
   faq: faqSchema,
   // country-specific SEO: { India: {...}, Australia: {...} } (all optional)
   country_seo: z
@@ -97,59 +94,58 @@ export const schema = z.object({
     .optional(),
 });
 
-// slug from the form, or from the title when left empty
-const normalizeSlug = (body) =>
-  slugify(body.slug || body.title || "", { lower: true, strict: true });
-
 // /<country>/<lang>/... : a page slug must not be a language code
-const LANGUAGE_SLUG = {
-  message: "This slug is a language code (used in URLs like /in/hi/...). Use another slug.",
-};
 const isLanguageCode = async (slug) =>
   !!(await table.LanguageModel.getLanguage(slug));
 
-// language versions: clean them; null when fine, else the error message
-// (a language slug must not be reserved / a language code / used by
-// another page in that language)
-const checkTranslations = async (req, ownId) => {
-  req.body.translations = cleanTranslations(req.body.translations);
-  for (const [lang, version] of Object.entries(req.body.translations || {})) {
-    if (!version.slug) continue; // not filled yet
-    if (RESERVED_SLUGS.includes(version.slug) || (await isLanguageCode(version.slug))) {
-      return `${lang.toUpperCase()} slug "${version.slug}" is reserved. Use another slug.`;
+// Site tabs (city + country_content, see helpers/site-content.js): checks
+// them and copies the primary tab into the base fields. Every slug (and
+// language slug) must not be reserved / a language code, and is unique per
+// site (/za/x once; /ma/x may be another page).
+// => null when fine, else { code, message }.
+const checkSites = async (req, ownId) => {
+  const invalid = prepareSiteContent(req.body);
+  if (invalid) return { code: StatusCodes.BAD_REQUEST, message: invalid };
+
+  for (const [site, tab] of Object.entries(req.body.country_content)) {
+    const slugs = [
+      ["", tab.slug],
+      ...Object.entries(tab.translations || {}).map(([lang, v]) => [
+        `${lang.toUpperCase()} `,
+        v?.slug,
+      ]),
+    ];
+    for (const [label, slug] of slugs) {
+      if (!slug) continue; // language version not filled yet
+      if (RESERVED_SLUGS.includes(slug) || (await isLanguageCode(slug))) {
+        return {
+          code: StatusCodes.BAD_REQUEST,
+          message: `${site} ${label}slug "${slug}" is reserved (an existing page or a language code). Use another slug.`,
+        };
+      }
     }
   }
-  const clashes = await findSlugClashes(
+
+  const clashes = await findSiteSlugClashes(
     sequelize,
     constants.models.CUSTOM_PAGE_TABLE,
-    req.body.translations,
+    req.body.country_content,
     ownId,
   );
-  return clashes.length ? clashMessage(clashes) : null;
-};
-
-const slugTaken = async (slug, ownId) => {
-  const existing = await table.CustomPageModel.getBySlugRaw(slug);
-  return existing && existing.id !== ownId;
+  return clashes.length
+    ? {
+        code: StatusCodes.CONFLICT,
+        message: `URL slug already used by another page: ${clashes.join(", ")}`,
+      }
+    : null;
 };
 
 const create = async (req, res) => {
   try {
-    req.body.slug = normalizeSlug(req.body);
+    const problem = await checkSites(req);
+    if (problem) return res.code(problem.code).send({ message: problem.message });
+
     schema.parse(req.body);
-
-    if (await isLanguageCode(req.body.slug)) {
-      return res.code(StatusCodes.BAD_REQUEST).send(LANGUAGE_SLUG);
-    }
-
-    const clash = await checkTranslations(req);
-    if (clash) return res.code(StatusCodes.CONFLICT).send({ message: clash });
-
-    if (await slugTaken(req.body.slug)) {
-      return res
-        .code(StatusCodes.CONFLICT)
-        .send({ message: "Page with this slug already exists." });
-    }
 
     await table.CustomPageModel.create(req);
 
@@ -173,26 +169,12 @@ const updateById = async (req, res) => {
         .send({ message: "Page not found!" });
     }
 
-    req.body.slug = normalizeSlug(req.body);
+    const problem = await checkSites(req, record.id);
+    if (problem) {
+      await transaction.rollback();
+      return res.code(problem.code).send({ message: problem.message });
+    }
     schema.parse(req.body);
-
-    if (await isLanguageCode(req.body.slug)) {
-      await transaction.rollback();
-      return res.code(StatusCodes.BAD_REQUEST).send(LANGUAGE_SLUG);
-    }
-
-    const clash = await checkTranslations(req, record.id);
-    if (clash) {
-      await transaction.rollback();
-      return res.code(StatusCodes.CONFLICT).send({ message: clash });
-    }
-
-    if (await slugTaken(req.body.slug, record.id)) {
-      await transaction.rollback();
-      return res
-        .code(StatusCodes.CONFLICT)
-        .send({ message: "Page with this slug already exists." });
-    }
 
     const documentsToDelete = [];
     const existingPictures = record.pictures;

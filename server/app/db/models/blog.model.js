@@ -1,11 +1,15 @@
 "use strict";
 import constants from "../../lib/constants/index.js";
 import { DataTypes, QueryTypes } from "sequelize";
-import { applyCountrySeo } from "../../helpers/country-seo.js";
+import { siteKey } from "../../helpers/country-seo.js";
+import { TRANSLATION_SLUGS_SQL } from "../../helpers/translations.js";
 import {
-  TRANSLATION_SLUGS_SQL,
-  applyTranslation,
-} from "../../helpers/translations.js";
+  SITE_SLUG_MATCH_SQL,
+  SITE_SLUG_ORDER_SQL,
+  SITE_TITLES_SQL,
+  applySiteContent,
+  localizeRow,
+} from "../../helpers/site-content.js";
 
 let BlogModel = null;
 
@@ -20,11 +24,8 @@ const init = async (sequelize) => {
       },
       slug: {
         type: DataTypes.TEXT,
+        // not unique: unique per site (Global / country), checked on save
         allowNull: false,
-        unique: {
-          args: true,
-          slug: "Blog exist with this title.",
-        },
       },
       title: {
         type: DataTypes.STRING,
@@ -68,7 +69,7 @@ const init = async (sequelize) => {
         defaultValue: "active",
       },
 
-      // Countries the blog is shown in. Empty => shown in every country.
+      // Sites the blog is on ("Global" = main site, + countries)
       city: {
         type: DataTypes.ARRAY(DataTypes.STRING),
         allowNull: false,
@@ -93,6 +94,15 @@ const init = async (sequelize) => {
       // { fr: { title, slug, description, content, meta_*, jsonld_schema, faq } }
       // — see helpers/translations.js
       translations: {
+        type: DataTypes.JSONB,
+        allowNull: false,
+        defaultValue: {},
+      },
+
+      // Content of every site: { [site]: { slug, title, description, content,
+      // meta_*, jsonld_schema, faq, translations } } — helpers/site-content.js.
+      // The base columns hold a copy of the primary site (Global if selected).
+      country_content: {
         type: DataTypes.JSONB,
         allowNull: false,
         defaultValue: {},
@@ -139,6 +149,7 @@ const create = async (req, transaction) => {
       country_seo: req.body.country_seo || {},
       // not sent => unchanged (undefined is skipped)
       translations: req.body.translations,
+      country_content: req.body.country_content,
     },
     options,
   );
@@ -174,6 +185,7 @@ const update = async (req, id, transaction) => {
       country_seo: req.body.country_seo || {},
       // not sent => unchanged (undefined is skipped)
       translations: req.body.translations,
+      country_content: req.body.country_content,
     },
     options,
   );
@@ -190,6 +202,12 @@ const get = async (req) => {
 
   // website: active blogs only; dashboard (req.includeDrafts): all
   if (!req.includeDrafts) whereConditions.push(`blg.status = 'active'`);
+
+  // ?status=active / draft (dashboard filter)
+  if (["active", "draft"].includes(req.query.status)) {
+    whereConditions.push(`blg.status = :status`);
+    queryParams.status = req.query.status;
+  }
 
   // ?country=India / Global => blogs of that site (old rows without a
   // country count as Global)
@@ -219,7 +237,7 @@ const get = async (req) => {
   const query = `
   SELECT 
       blg.id, blg.slug, blg.title, blg.pictures, blg.description, blg.date, blg.city, blg.status, blg.created_at,
-      blg.updated_at, ${TRANSLATION_SLUGS_SQL("blg")}
+      blg.updated_at, ${TRANSLATION_SLUGS_SQL("blg")}, ${SITE_TITLES_SQL("blg")}
     FROM ${constants.models.BLOG_TABLE} blg
     LEFT JOIN ${constants.models.CATEGORY_TABLE} cat ON cat.id = blg.category_id
     ${whereClause}
@@ -249,7 +267,11 @@ const get = async (req) => {
     plain: true,
   });
 
-  return { blogs, total: count?.total ?? 0 };
+  // ?country= => that site's slug / title / description
+  return {
+    blogs: blogs.map((b) => localizeRow(b, country)),
+    total: count?.total ?? 0,
+  };
 };
 
 const getById = async (req, id) => {
@@ -269,17 +291,17 @@ const getBySlug = async (req, slug) => {
       cat.title as category_title
     FROM ${constants.models.BLOG_TABLE} blg
     LEFT JOIN ${constants.models.CATEGORY_TABLE} cat ON cat.id = blg.category_id
-    WHERE ${
-      req.query?.lang
-        ? "blg.translations->(:lang)->>'slug' = :slug"
-        : "blg.slug = :slug"
-    }
+    WHERE ${SITE_SLUG_MATCH_SQL("blg", !!req.query?.lang)}
+    -- a slug may be used on several sites: this site's blog first
+    ORDER BY ${SITE_SLUG_ORDER_SQL("blg", !!req.query?.lang)}
+    LIMIT 1
   `;
 
   const record = await BlogModel.sequelize.query(query, {
     replacements: {
       slug: req.params?.slug || slug,
       lang: req.query?.lang || null,
+      site: siteKey(req.query?.country),
     },
     type: QueryTypes.SELECT,
     raw: true,
@@ -290,12 +312,10 @@ const getBySlug = async (req, slug) => {
   // drafts are not shown on the website
   if (record.status === "draft" && !req.includeDrafts) return null;
 
-  // ?country=za (URL code) or ?country=South Africa (name); ?lang=fr =>
-  // that language version (null when it does not exist).
-  return applyTranslation(
-    applyCountrySeo(record, req.query?.country),
-    req.query?.lang || null,
-  );
+  // ?country=za (URL code) or ?country=South Africa (name) => that site's
+  // tab; ?lang=fr => its language version (null when it does not exist).
+  // Its slug may differ from the requested one (the website redirects).
+  return applySiteContent(record, req.query?.country, req.query?.lang || null);
 };
 
 const deleteById = async (req, id, transaction) => {

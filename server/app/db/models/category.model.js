@@ -2,7 +2,10 @@
 import constants from "../../lib/constants/index.js";
 import { DataTypes, QueryTypes } from "sequelize";
 import { COUNTRY_TITLES_SQL } from "./product-page.model.js";
-import { applyCategoryContent } from "../../helpers/country-seo.js";
+import {
+  applyCategoryContent,
+  findCountryKey,
+} from "../../helpers/country-seo.js";
 
 // Categories group products (menu, product lists) and have their own page:
 // /category/<slug> and /<country>/category/<slug> (one per site in `city`).
@@ -152,6 +155,20 @@ const get = async (req) => {
     queryParams.query = `%${q}%`;
   }
 
+  // ?status=active / draft (dashboard filter)
+  if (["active", "draft"].includes(req.query.status)) {
+    whereConditions.push(`cat.status = :status`);
+    queryParams.status = req.query.status;
+  }
+
+  // ?country=South Africa (dashboard filter) => categories with a page on
+  // that site, with that site's title
+  const country = req.query.country ? String(req.query.country) : null;
+  if (country) {
+    whereConditions.push(`:country = ANY(cat.city)`);
+    queryParams.country = country;
+  }
+
   const packages = req.query.packages ? req.query.packages.split(".") : null;
   if (packages?.length) {
     whereConditions.push(`
@@ -213,7 +230,15 @@ const get = async (req) => {
     plain: true,
   });
 
-  return { categories, total: count?.total ?? 0 };
+  return {
+    categories: country
+      ? categories.map((c) => {
+          const title = c.country_titles?.[findCountryKey(c.country_titles, country)]?.title;
+          return title?.trim() ? { ...c, title } : c;
+        })
+      : categories,
+    total: count?.total ?? 0,
+  };
 };
 
 const getById = async (req, id) => {

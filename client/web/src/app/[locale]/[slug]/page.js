@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 import { BreadcrumbBanner } from "@/components/ui/breadcrumb";
 import { JsonLd } from "@/components/layout/json-ld";
@@ -7,7 +7,7 @@ import { ProseStyle, proseFont } from "@/components/layout/prose";
 import FAQSection from "../product/_components/faq";
 import { routing } from "@/i18n/routing";
 import { canonical } from "@/lib/seo";
-import { getRequestLang, withLanguages } from "@/lib/lang";
+import { getRequestLang, langPath, withLanguages } from "@/lib/lang";
 import { getSchemas } from "@/lib/schemas";
 import { fetchCustomPageBySlug } from "@/services/custom-page-service";
 import {
@@ -17,7 +17,8 @@ import {
 } from "@/utils/country-mapping";
 
 // Custom pages from the dashboard, served at /<slug> and /<country>/<slug>.
-// Missing, draft, or not selected for this country => 404.
+// Every selected site has its own slug and content (the API returns this
+// site's). Missing, draft, or not selected for this country => 404.
 
 // One API call per request, shared by generateMetadata and the page.
 // lang: language version (/<country>/<lang>/<slug>), null = default
@@ -34,6 +35,9 @@ const pageLocales = (page) =>
   routing.locales.filter((l) =>
     isShownInCountry(page.city, getCountryFromLocale(l)),
   );
+// the page's slug on a locale's site (every site has its own slug)
+const pageSlugOf = (page, l) =>
+  page.country_slugs?.[getCountryFromLocale(l)] || page.base_slug || page.slug;
 
 const fileUrl = (picture) =>
   picture
@@ -51,7 +55,12 @@ export async function generateMetadata({ params }) {
     description: page.meta_description || page.description || undefined,
     keywords: page.meta_keywords || undefined,
     alternates: await withLanguages(
-      canonical(locale, `/${page.base_slug || page.slug}`, pageLocales(page)),
+      canonical(
+        locale,
+        `/${page.base_slug || page.slug}`,
+        pageLocales(page),
+        (l) => `/${pageSlugOf(page, l)}`,
+      ),
       {
         locale,
         lang,
@@ -70,6 +79,11 @@ export default async function CustomPage({ params }) {
   const page = await getPage(slug, locale, lang);
 
   if (!page) notFound();
+
+  // another site's slug (e.g. after switching country) => this site's URL
+  if (page.slug && page.slug !== slug) {
+    permanentRedirect(langPath(locale, lang, `/${page.slug}`));
+  }
 
   const banner = fileUrl(page.pictures?.[0]);
   const schemas = getSchemas(page.jsonld_schema);

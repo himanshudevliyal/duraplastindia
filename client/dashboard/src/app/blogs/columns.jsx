@@ -14,6 +14,7 @@ import moment from "moment";
 import Link from "next/link";
 import { ArrowUpDown } from "lucide-react";
 import { StatusBadge } from "@/components/forms/status-field";
+import { SiteBadges, SiteUrl } from "@/components/site-list";
 
 export const columns = (openModal, setId) => [
   {
@@ -28,6 +29,19 @@ export const columns = (openModal, setId) => [
         </Button>
       );
     },
+  },
+  {
+    accessorKey: "slug",
+    header: "URL",
+    // this country's URL (country filter on top), else the main site's
+    cell: ({ row }) => (
+      <SiteUrl sites={row.original.city} route="/blog" slug={row.original.slug} />
+    ),
+  },
+  {
+    accessorKey: "city",
+    header: "Countries",
+    cell: ({ row }) => <SiteBadges sites={row.original.city} />,
   },
   {
     accessorKey: "status",

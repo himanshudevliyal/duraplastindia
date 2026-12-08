@@ -14,7 +14,8 @@ import { getSchemas } from "@/lib/schemas";
 import FAQSection from "../../product/_components/faq";
 
 // One API call per request, shared by generateMetadata and the page.
-// A blog belongs to one site (Global or a country); elsewhere => 404.
+// A blog is on its selected sites (Global and / or countries), each with its
+// own slug and content (the API returns this site's); elsewhere => 404.
 // lang: language version (/<country>/<lang>/blog/<slug>), null = default
 const getBlog = cache(async (slug, locale, lang) => {
   const blog = await fetchBlogBySlug(slug, getSeoCountry(locale), lang);
@@ -29,10 +30,14 @@ const blogLocales = (blog) =>
   routing.locales.filter((l) =>
     isShownInCountry(blog.city, getCountryFromLocale(l)),
   );
+// the blog's slug on a locale's site (every site has its own slug)
+const blogSlugOf = (blog, l) =>
+  blog.country_slugs?.[getCountryFromLocale(l)] || blog.base_slug || blog.slug;
 import { ProseStyle, proseFont as display } from "@/components/layout/prose";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { langPath } from "@/lib/lang";
 import { ArrowLeft, Calendar, Clock, Tag } from "lucide-react";
 import { canonical } from "@/lib/seo";
 
@@ -70,6 +75,11 @@ export default async function BlogDetailPage({ params }) {
 
   if (!blog) {
     notFound();
+  }
+
+  // another site's slug (e.g. after switching country) => this site's URL
+  if (blog.slug && blog.slug !== slug) {
+    permanentRedirect(langPath(locale, lang, `/blog/${blog.slug}`));
   }
 
   const image = blog?.pictures?.[0] ? resolveImageSrc(blog.pictures[0]) : null;
@@ -257,7 +267,12 @@ export async function generateMetadata({ params }) {
     description: blog.meta_description || blog.description,
     keywords: blog.meta_keywords || undefined,
     alternates: await withLanguages(
-      canonical(locale, `/blog/${blog.base_slug || blog.slug}`, blogLocales(blog)),
+      canonical(
+        locale,
+        `/blog/${blog.base_slug || blog.slug}`,
+        blogLocales(blog),
+        (l) => `/blog/${blogSlugOf(blog, l)}`,
+      ),
       {
         locale,
         lang,

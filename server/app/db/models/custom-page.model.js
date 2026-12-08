@@ -1,11 +1,15 @@
 "use strict";
 import constants from "../../lib/constants/index.js";
 import { DataTypes, QueryTypes } from "sequelize";
-import { applyCountrySeo } from "../../helpers/country-seo.js";
+import { siteKey } from "../../helpers/country-seo.js";
+import { TRANSLATION_SLUGS_SQL } from "../../helpers/translations.js";
 import {
-  TRANSLATION_SLUGS_SQL,
-  applyTranslation,
-} from "../../helpers/translations.js";
+  SITE_SLUG_MATCH_SQL,
+  SITE_SLUG_ORDER_SQL,
+  SITE_TITLES_SQL,
+  applySiteContent,
+  localizeRow,
+} from "../../helpers/site-content.js";
 
 // Custom pages: standalone website pages served at /<slug> (and /<country>/<slug>).
 let CustomPageModel = null;
@@ -21,11 +25,8 @@ const init = async (sequelize) => {
       },
       slug: {
         type: DataTypes.TEXT,
+        // not unique: unique per site (Global / country), checked on save
         allowNull: false,
-        unique: {
-          args: true,
-          msg: "Page with this slug already exists.",
-        },
       },
       title: {
         type: DataTypes.STRING,
@@ -84,6 +85,15 @@ const init = async (sequelize) => {
         allowNull: false,
         defaultValue: {},
       },
+
+      // Content of every site: { [site]: { slug, title, description, content,
+      // meta_*, jsonld_schema, faq, translations } } — helpers/site-content.js.
+      // The base columns hold a copy of the primary site (Global if selected).
+      country_content: {
+        type: DataTypes.JSONB,
+        allowNull: false,
+        defaultValue: {},
+      },
     },
     {
       createdAt: "created_at",
@@ -110,6 +120,7 @@ const fields = (req) => ({
   country_seo: req.body.country_seo || {},
   // not sent => unchanged (undefined is skipped)
   translations: req.body.translations,
+  country_content: req.body.country_content,
 });
 
 const create = async (req, transaction) => {
@@ -146,6 +157,12 @@ const get = async (req) => {
   // website: active pages only; dashboard (req.includeDrafts): all
   if (!req.includeDrafts) whereConditions.push(`cp.status = 'active'`);
 
+  // ?status=active / draft (dashboard filter)
+  if (["active", "draft"].includes(req.query.status)) {
+    whereConditions.push(`cp.status = :status`);
+    queryParams.status = req.query.status;
+  }
+
   // ?country=India / Global => pages of that site (old rows without a
   // country count as Global)
   const country = req.query.country ? String(req.query.country) : null;
@@ -167,7 +184,8 @@ const get = async (req) => {
   const query = `
     SELECT
       cp.id, cp.slug, cp.title, cp.pictures, cp.description, cp.city, cp.status,
-      cp.created_at, cp.updated_at, ${TRANSLATION_SLUGS_SQL("cp")}
+      cp.created_at, cp.updated_at, ${TRANSLATION_SLUGS_SQL("cp")},
+      ${SITE_TITLES_SQL("cp")}
     FROM ${constants.models.CUSTOM_PAGE_TABLE} cp
     ${whereClause}
     ORDER BY cp.created_at DESC
@@ -193,7 +211,11 @@ const get = async (req) => {
     plain: true,
   });
 
-  return { pages, total: count?.total ?? 0 };
+  // ?country= => that site's slug / title / description
+  return {
+    pages: pages.map((p) => localizeRow(p, country)),
+    total: count?.total ?? 0,
+  };
 };
 
 const getById = async (req, id) => {
@@ -204,37 +226,34 @@ const getById = async (req, id) => {
   });
 };
 
-const getBySlugRaw = async (slug) => {
-  return await CustomPageModel.findOne({
-    where: { slug },
-    raw: true,
-    plain: true,
-  });
-};
-
-// page whose <lang> version uses this slug
-const getByTranslationSlug = async (slug, lang) => {
-  const rows = await CustomPageModel.sequelize.query(
-    `SELECT * FROM ${constants.models.CUSTOM_PAGE_TABLE} cp
-      WHERE cp.translations->(:lang)->>'slug' = :slug
-      LIMIT 1`,
-    { replacements: { slug, lang }, type: QueryTypes.SELECT, raw: true },
-  );
-  return rows[0] ?? null;
-};
-
+// Page using this slug (lang: its language version uses it). A slug may be
+// used on several sites (/za/x and /ma/x): this site's page first.
 const getBySlug = async (req, slug) => {
   const lang = req.query?.lang || null;
-  const record = lang
-    ? await getByTranslationSlug(req.params?.slug || slug, lang)
-    : await getBySlugRaw(req.params?.slug || slug);
+  const rows = await CustomPageModel.sequelize.query(
+    `SELECT * FROM ${constants.models.CUSTOM_PAGE_TABLE} cp
+      WHERE ${SITE_SLUG_MATCH_SQL("cp", !!lang)}
+      ORDER BY ${SITE_SLUG_ORDER_SQL("cp", !!lang)}
+      LIMIT 1`,
+    {
+      replacements: {
+        slug: req.params?.slug || slug,
+        lang,
+        site: siteKey(req.query?.country),
+      },
+      type: QueryTypes.SELECT,
+      raw: true,
+    },
+  );
+  const record = rows[0] ?? null;
   if (!record) return record;
   // drafts are not shown on the website
   if (record.status === "draft" && !req.includeDrafts) return null;
 
-  // ?country=za (URL code) or ?country=South Africa (name); ?lang=fr =>
-  // that language version (null when it does not exist).
-  return applyTranslation(applyCountrySeo(record, req.query?.country), lang);
+  // ?country=za (URL code) or ?country=South Africa (name) => that site's
+  // tab; ?lang=fr => its language version (null when it does not exist).
+  // Its slug may differ from the requested one (the website redirects).
+  return applySiteContent(record, req.query?.country, lang);
 };
 
 const deleteById = async (req, id, transaction) => {
@@ -251,6 +270,5 @@ export default {
   get,
   getById,
   getBySlug,
-  getBySlugRaw,
   deleteById,
 };

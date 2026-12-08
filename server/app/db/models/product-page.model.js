@@ -3,6 +3,7 @@ import constants from "../../lib/constants/index.js";
 import { DataTypes, QueryTypes } from "sequelize";
 import {
   applyCountryContent,
+  findCountryKey,
   normalizeCountry,
   GLOBAL_COUNTRY,
 } from "../../helpers/country-seo.js";
@@ -315,6 +316,14 @@ const get = async (req) => {
     whereConditions.push("prdp.product_page_slug IS NULL");
   }
 
+  // ?country=South Africa (dashboard filter) => products on that site, with
+  // that site's slug / title
+  const country = req.query.country ? String(req.query.country) : null;
+  if (country) {
+    whereConditions.push(`:country = ANY(prdp.city)`);
+    queryParams.country = country;
+  }
+
   // Filter by city
   const cities = req.query.cities ? req.query.cities.split(".") : null;
   if (cities?.length) {
@@ -406,7 +415,19 @@ const get = async (req) => {
   });
 
   return {
-    products,
+    products: country
+      ? products.map((p) => {
+          const tab = p.country_titles?.[findCountryKey(p.country_titles, country)];
+          return tab
+            ? {
+                ...p,
+                slug: tab.slug || p.slug,
+                product_page_slug: tab.slug || p.product_page_slug,
+                title: tab.title || p.title,
+              }
+            : p;
+        })
+      : products,
     total: count?.total ?? 0,
   };
 };

@@ -1,41 +1,27 @@
 "use client";
-import { DataTableResetFilter } from "@/components/ui/table/data-table-reset-filter";
 import { DataTableSearch } from "@/components/ui/table/data-table-search";
+import {
+  CountryFilter,
+  CategoryParamFilter,
+  ResetListFilters,
+} from "@/components/site-list";
 import { useTableFilters } from "./use-table-filters";
 
+// search + filters (they live in the URL: ?q= ?country= ...)
 export default function TableActions() {
-  const {
-    resetFilters,
-    searchQuery,
-    setPage,
-    roleFilter,
-    setRoleFilter,
-    setSearchQuery,
-    isAnyFilterActive,
-  } = useTableFilters();
+  const { searchQuery, setPage, setSearchQuery } = useTableFilters();
 
   return (
-    <div className="my-3 flex flex-wrap items-center gap-4">
+    <div className="my-3 flex flex-wrap items-center gap-3">
       <DataTableSearch
         searchKey="name"
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         setPage={setPage}
       />
-      {/* <DataTableFilterBox
-        filterKey="role"
-        title="Role"
-        options={[
-          { label: "Patient", value: "patient" },
-          { label: "Doctor", value: "doctor" },
-        ]}
-        setFilterValue={setRoleFilter}
-        filterValue={roleFilter}
-      /> */}
-      <DataTableResetFilter
-        isFilterActive={isAnyFilterActive}
-        onReset={resetFilters}
-      />
+      <CountryFilter />
+      <CategoryParamFilter />
+      <ResetListFilters />
     </div>
   );
 }

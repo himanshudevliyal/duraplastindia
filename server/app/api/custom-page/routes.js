@@ -9,6 +9,7 @@ const JSON_FIELDS = [
   "country_seo",
   "jsonld_schema",
   "translations",
+  "country_content",
 ];
 
 export default async function routes(fastify, options) {

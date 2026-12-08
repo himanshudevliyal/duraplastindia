@@ -10,7 +10,6 @@ import { Suspense } from "react";
 
 import Listing from "./_component/listing";
 import TableActions from "./_component/table-actions";
-import CategoryFilter from "./_component/category-filter";
 
 export const metadata = {
   title: "Product Pages",
@@ -37,13 +36,8 @@ export default async function ProductPages({ searchParams }) {
         </Link>
       </div>
 
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <TableActions />
-
-        <div className="w-full md:w-72">
-          <CategoryFilter />
-        </div>
-      </div>
+      {/* search + country / category filters */}
+      <TableActions />
 
       <Suspense
         key={key}

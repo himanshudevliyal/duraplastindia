@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import moment from "moment";
 import Link from "next/link";
 import { StatusBadge } from "@/components/forms/status-field";
-import { SITE_LOCALES, WEBSITE_URL } from "@/components/forms/seo-tabs";
+import { SiteBadges, SiteUrl } from "@/components/site-list";
 
 export const columns = (openModal, setId, updateMutation) => [
   {
@@ -32,44 +32,19 @@ export const columns = (openModal, setId, updateMutation) => [
   {
     accessorKey: "slug",
     header: "Page URL",
-    cell: ({ row }) => {
-      const slug = row.getValue("slug");
-      if (!slug) return <span className="text-muted-foreground">—</span>;
-      return (
-        <a
-          href={`${WEBSITE_URL}/category/${slug}`}
-          target="_blank"
-          rel="noreferrer"
-          className="text-muted-foreground block max-w-[260px] truncate text-xs hover:underline"
-          title={`/category/${slug}`}
-        >
-          /category/{slug}
-        </a>
-      );
-    },
+    // this country's URL (country filter on top), else the main site's
+    cell: ({ row }) => (
+      <SiteUrl
+        sites={row.original.city}
+        route="/category"
+        slug={row.getValue("slug")}
+      />
+    ),
   },
   {
     accessorKey: "city",
     header: "Sites",
-    cell: ({ row }) => {
-      const sites = row.getValue("city") || [];
-      return (
-        <div className="flex max-w-[220px] flex-wrap gap-1">
-          {sites.length ? (
-            sites.map((site) => (
-              <span
-                key={site}
-                className="bg-muted rounded px-1.5 py-0.5 text-[11px] font-medium"
-              >
-                {site === "Global" ? "Global" : SITE_LOCALES[site]?.toUpperCase() || site}
-              </span>
-            ))
-          ) : (
-            <span className="text-muted-foreground text-xs">No page</span>
-          )}
-        </div>
-      );
-    },
+    cell: ({ row }) => <SiteBadges sites={row.getValue("city")} />,
   },
   {
     accessorKey: "status",

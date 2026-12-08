@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { DotsHorizontalIcon } from "@radix-ui/react-icons";
 
-import { Badge } from "@/components/ui/badge";
+import { SiteBadges, SiteUrl } from "@/components/site-list";
 import { Button } from "@/components/ui/button";
 import moment from "moment";
 import Link from "next/link";
@@ -36,27 +36,15 @@ export const columns = (openModal, setId) => [
   {
     accessorKey: "slug",
     header: "URL",
+    // this country's URL (country filter on top), else the main site's
     cell: ({ row }) => (
-      <span className="font-mono text-xs">/{row.original.slug}</span>
+      <SiteUrl sites={row.original.city} slug={row.original.slug} />
     ),
   },
   {
     accessorKey: "city",
     header: "Countries",
-    cell: ({ row }) => {
-      const countries = row.original.city ?? [];
-      if (!countries.length)
-        return <span className="text-muted-foreground text-xs">All</span>;
-      return (
-        <div className="flex max-w-[260px] flex-wrap gap-1">
-          {countries.map((country) => (
-            <Badge key={country} variant="secondary">
-              {country}
-            </Badge>
-          ))}
-        </div>
-      );
-    },
+    cell: ({ row }) => <SiteBadges sites={row.original.city} />,
   },
   {
     accessorKey: "status",
