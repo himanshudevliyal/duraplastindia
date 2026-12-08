@@ -33,7 +33,7 @@ const COUNTRY_ALIASES = {
   "united arab emirates": "uae",
 };
 
-const normalizeCountry = (value) => {
+export const normalizeCountry = (value) => {
   const v = (value || "").toString().trim().toLowerCase();
   return COUNTRY_ALIASES[v] || v;
 };

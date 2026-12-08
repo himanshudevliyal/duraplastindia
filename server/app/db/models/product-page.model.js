@@ -1,7 +1,11 @@
 "use strict";
 import constants from "../../lib/constants/index.js";
 import { DataTypes, QueryTypes } from "sequelize";
-import { applyCountryContent } from "../../helpers/country-seo.js";
+import {
+  applyCountryContent,
+  normalizeCountry,
+  GLOBAL_COUNTRY,
+} from "../../helpers/country-seo.js";
 
 // { [country]: { slug, category_id, pictures, title, description } } for
 // product lists (each country's own URL, category, picture and title).
@@ -31,6 +35,22 @@ const SLUG_MATCH_SQL = (alias) => `(${alias}.slug = :slug OR EXISTS (
         SELECT 1 FROM jsonb_each(${alias}.country_content) e
         WHERE e.value->>'slug' = :slug))`;
 
+// Slugs are unique per country only (/za/product/x and /ma/product/x may be
+// two products), so a slug can match several products. Order: the product
+// whose tab for this country (:country, lowercase name) uses the slug, then a
+// product that is on this country under another slug (the website
+// redirects), then any other.
+const SLUG_ORDER_SQL = (alias, lang) => `CASE
+        WHEN EXISTS (
+          SELECT 1 FROM jsonb_each(${alias}.country_content) e
+          WHERE lower(e.key) = :country
+            AND ${lang ? "e.value->'translations'->(:lang)->>'slug'" : "e.value->>'slug'"} = :slug) THEN 0
+        WHEN EXISTS (
+          SELECT 1 FROM jsonb_each(${alias}.country_content) e
+          WHERE lower(e.key) = :country) THEN 1
+        ELSE 2
+      END, ${alias}.created_at`;
+
 let ProductPageModel = null;
 
 const init = async (sequelize) => {
@@ -44,11 +64,8 @@ const init = async (sequelize) => {
       },
       slug: {
         type: DataTypes.TEXT,
+        // not unique: slugs are unique per country (see findUsedSlugs)
         allowNull: false,
-        unique: {
-          args: true,
-          msg: "Product with this slug already exists.",
-        },
       },
       title: {
         type: DataTypes.STRING,
@@ -438,6 +455,7 @@ const getBySlug = async (req, slug) => {
     LEFT JOIN ${constants.models.CATEGORY_TABLE} cat
       ON cat.id = prdp.category_id
     WHERE ${req.query?.lang ? LANG_SLUG_MATCH_SQL("prdp") : SLUG_MATCH_SQL("prdp")}
+    ORDER BY ${SLUG_ORDER_SQL("prdp", !!req.query?.lang)}
     LIMIT 1
   `;
 
@@ -445,6 +463,7 @@ const getBySlug = async (req, slug) => {
     replacements: {
       slug: req.params?.slug || slug,
       lang: req.query?.lang || null,
+      country: normalizeCountry(req.query?.country || GLOBAL_COUNTRY),
     },
     type: QueryTypes.SELECT,
     raw: true,
@@ -459,46 +478,45 @@ const getBySlug = async (req, slug) => {
   return applyCountryContent(record, req.query?.country, req.query?.lang || null);
 };
 
-// Language slugs already used by another product: [{ lang, slug }]
+// Language slugs already used by another product in the same country:
+// pairs [{ country, lang, slug }] => the used ones.
 const findUsedTranslationSlugs = async (pairs, excludeId) => {
   const used = [];
-  for (const { lang, slug } of pairs) {
+  for (const { country, lang, slug } of pairs) {
     const rows = await ProductPageModel.sequelize.query(
       `SELECT 1 FROM ${constants.models.PRODUCT_PAGE_TABLE} prdp
-        WHERE ${LANG_SLUG_MATCH_SQL("prdp")}
+        WHERE prdp.country_content->(:country)->'translations'->(:lang)->>'slug' = :slug
           AND (CAST(:excludeId AS uuid) IS NULL OR prdp.id <> CAST(:excludeId AS uuid))
         LIMIT 1`,
       {
-        replacements: { lang, slug, excludeId: excludeId || null },
+        replacements: { country, lang, slug, excludeId: excludeId || null },
         type: QueryTypes.SELECT,
       },
     );
-    if (rows.length) used.push({ lang, slug });
+    if (rows.length) used.push({ country, lang, slug });
   }
   return used;
 };
 
-// Slugs (of any country) already used by another product.
-const findUsedSlugs = async (slugs, excludeId) => {
-  if (!slugs.length) return [];
-  const rows = await ProductPageModel.sequelize.query(
-    `
-    SELECT DISTINCT s.slug
-    FROM ${constants.models.PRODUCT_PAGE_TABLE} prdp
-    CROSS JOIN LATERAL (
-      SELECT prdp.slug
-      UNION
-      SELECT e.value->>'slug' FROM jsonb_each(prdp.country_content) e
-    ) s(slug)
-    WHERE s.slug IN (:slugs)
-      AND (CAST(:excludeId AS uuid) IS NULL OR prdp.id <> CAST(:excludeId AS uuid))
-    `,
-    {
-      replacements: { slugs, excludeId: excludeId || null },
-      type: QueryTypes.SELECT,
-    },
-  );
-  return rows.map((r) => r.slug);
+// Slugs already used by another product in the same country (tab):
+// pairs [{ country, slug }] => the used ones. The same slug may be used in
+// another country (/za/product/x and /ma/product/x).
+const findUsedSlugs = async (pairs, excludeId) => {
+  const used = [];
+  for (const { country, slug } of pairs) {
+    const rows = await ProductPageModel.sequelize.query(
+      `SELECT 1 FROM ${constants.models.PRODUCT_PAGE_TABLE} prdp
+        WHERE prdp.country_content->(:country)->>'slug' = :slug
+          AND (CAST(:excludeId AS uuid) IS NULL OR prdp.id <> CAST(:excludeId AS uuid))
+        LIMIT 1`,
+      {
+        replacements: { country, slug, excludeId: excludeId || null },
+        type: QueryTypes.SELECT,
+      },
+    );
+    if (rows.length) used.push({ country, slug });
+  }
+  return used;
 };
 
 const deleteById = async (req, id, transaction) => {

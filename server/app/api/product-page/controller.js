@@ -1,8 +1,5 @@
 "use strict";
-import {
-  clashMessage,
-  cleanTranslations,
-} from "../../helpers/translations.js";
+import { cleanTranslations } from "../../helpers/translations.js";
 
 // feature images of a language version come from its country tab
 const stripImages = (translations) =>
@@ -178,32 +175,36 @@ const prepareCountryContent = async (req, oldImages, productId) => {
     content[country] = tab;
   }
 
-  // a slug may be shared by the tabs of one product, never by two products
-  const slugs = [...new Set(Object.values(content).map((t) => t.slug))];
-  const used = await table.ProductPageModel.findUsedSlugs(slugs, productId);
+  // a slug is unique per country: two products may not use the same slug in
+  // one country (/za/product/x), but may in different countries (/ma/product/x)
+  const slugPairs = Object.entries(content).map(([country, t]) => ({
+    country,
+    slug: t.slug,
+  }));
+  const used = await table.ProductPageModel.findUsedSlugs(slugPairs, productId);
   if (used.length) {
     throw zodError(
       ["country_content"],
-      `Slug already used by another product: ${used.join(", ")}`,
+      `Slug already used by another product: ${used
+        .map((u) => `${u.country} "${u.slug}"`)
+        .join(", ")}`,
     );
   }
 
-  // a language slug may be shared by the tabs of one product, never by two
-  const langPairs = [
-    ...new Map(
-      Object.values(content).flatMap((t) =>
-        Object.entries(t.translations || {})
-          .filter(([, v]) => v.slug)
-          .map(([lang, v]) => [
-          `${lang}:${v.slug}`,
-          { lang, slug: v.slug },
-        ]),
-      ),
-    ).values(),
-  ];
+  // the same for language slugs (/ma/fr/product/x), per country + language
+  const langPairs = Object.entries(content).flatMap(([country, t]) =>
+    Object.entries(t.translations || {})
+      .filter(([, v]) => v.slug)
+      .map(([lang, v]) => ({ country, lang, slug: v.slug })),
+  );
   const usedLang = await table.ProductPageModel.findUsedTranslationSlugs(langPairs, productId);
   if (usedLang.length) {
-    throw zodError(["country_content"], clashMessage(usedLang));
+    throw zodError(
+      ["country_content"],
+      `URL slug already used by another product: ${usedLang
+        .map((u) => `${u.country} ${u.lang.toUpperCase()} "${u.slug}"`)
+        .join(", ")}`,
+    );
   }
 
   req.body.country_content = content;
