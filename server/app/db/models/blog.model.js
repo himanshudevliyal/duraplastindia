@@ -4,6 +4,7 @@ import { DataTypes, QueryTypes } from "sequelize";
 import { siteKey } from "../../helpers/country-seo.js";
 import { TRANSLATION_SLUGS_SQL } from "../../helpers/translations.js";
 import {
+  SITE_SEARCH_SQL,
   SITE_SLUG_MATCH_SQL,
   SITE_SLUG_ORDER_SQL,
   SITE_TITLES_SQL,
@@ -196,7 +197,8 @@ const get = async (req) => {
   const queryParams = {};
   const q = req.query.q ? req.query.q : null;
   if (q) {
-    whereConditions.push(`(blg.title ILIKE :query)`);
+    // every site tab's title / slug too
+    whereConditions.push(SITE_SEARCH_SQL("blg"));
     queryParams.query = `%${q}%`;
   }
 

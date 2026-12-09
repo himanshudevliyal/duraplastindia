@@ -54,6 +54,18 @@ export const SITE_TITLES_SQL = (alias) => `COALESCE((
         FROM jsonb_each(${alias}.country_content) e
       ), '{}'::jsonb) AS site_titles`;
 
+// SQL condition for the list search (:query = "%text%"): the title / slug of
+// the base columns or of any site tab or its language versions.
+export const SITE_SEARCH_SQL = (alias) => `(${alias}.title ILIKE :query
+        OR ${alias}.slug ILIKE :query
+        OR EXISTS (
+          SELECT 1 FROM jsonb_each(${alias}.country_content) e
+          WHERE e.value->>'title' ILIKE :query
+            OR e.value->>'slug' ILIKE :query
+            OR EXISTS (
+              SELECT 1 FROM jsonb_each(COALESCE(e.value->'translations', '{}'::jsonb)) t
+              WHERE t.value->>'title' ILIKE :query OR t.value->>'slug' ILIKE :query)))`;
+
 // SQL condition: some site uses :slug (lang: its :lang version uses it)
 export const SITE_SLUG_MATCH_SQL = (alias, lang) =>
   lang

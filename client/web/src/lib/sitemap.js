@@ -7,6 +7,8 @@ import { fetchSolutions } from "@/services/solution-service";
 import { fetchCustomPages } from "@/services/custom-page-service";
 import { fetchCategories } from "@/services/category-service";
 import {
+  COUNTRIES,
+  GLOBAL_LOCALE,
   getCountryFromLocale,
   isProductAvailableInCountry,
   localizeProduct,
@@ -14,10 +16,9 @@ import {
   isCategoryOnSite,
 } from "@/utils/country-mapping";
 
-// Sitemaps listed in /sitemap.xml: the main site ("global", served at
-// /sitemap-global.xml) + countries (served at /<locale>/sitemap.xml).
-// To add a country: add its locale code here.
-export const SITEMAP_LOCALES = ["global", "in", "za", "us"];
+// Every site that can have a sitemap: the main site ("global", served at
+// /sitemap-global.xml) + every country (served at /<locale>/sitemap.xml).
+export const SITEMAP_LOCALES = [GLOBAL_LOCALE, ...COUNTRIES.map((c) => c.locale)];
 
 // public URL of one sitemap
 export const sitemapUrl = (locale) =>
@@ -70,10 +71,55 @@ async function safe(fn) {
   }
 }
 
+// All active products, blogs, custom pages, solutions and categories
+// (list APIs never return drafts).
+async function fetchContent() {
+  const [productData, blogData, customPageData, solutionData, categoryData] =
+    await Promise.all([
+      safe(() => fetchProductPages("")),
+      safe(() => fetchBlogs("")),
+      safe(() => fetchCustomPages("")),
+      safe(() => fetchSolutions("")),
+      safe(() => fetchCategories("")),
+    ]);
+  return {
+    products: productData?.products ?? [],
+    blogs: blogData?.blogs ?? [],
+    customPages: customPageData?.pages ?? [],
+    solutions: solutionData?.solutions ?? [],
+    categories: categoryData?.categories ?? [],
+  };
+}
+
+// Sitemaps listed in /sitemap.xml: the main site + every country that has
+// at least one product, category, blog, solution or custom page turned on.
+// A country selected in the dashboard shows up here on its own.
+export async function getSitemapLocales() {
+  const { products, blogs, customPages, solutions, categories } =
+    await fetchContent();
+  const used = new Set();
+  const add = (city) => {
+    // blogs / pages / solutions without a country belong to Global
+    if (!Array.isArray(city) || !city.length) return;
+    city.forEach((c) => used.add(c));
+  };
+  products.forEach((p) => add(p.city));
+  blogs.forEach((b) => add(b.city));
+  customPages.forEach((p) => add(p.city));
+  solutions.forEach((s) => add(s.city));
+  categories
+    .filter((c) => c?.status !== "draft")
+    .forEach((c) => add(c.city));
+
+  return [
+    GLOBAL_LOCALE,
+    ...COUNTRIES.filter((c) => used.has(c.name)).map((c) => c.locale),
+  ];
+}
+
 // Canonical, indexable URLs of one country site. Same visibility rules as
 // the website: products only in their selected countries; blogs / custom
-// pages in their selected countries (none selected => every country).
-// List APIs return active items only (drafts are never listed).
+// pages in their selected countries (none selected => Global).
 export async function getLocaleEntries(locale) {
   const country = getCountryFromLocale(locale);
   // live extra languages of this site (/<country>/<lang>/...)
@@ -89,20 +135,8 @@ export async function getLocaleEntries(locale) {
     }
   };
 
-  const [productData, blogData, customPageData, solutionData, categoryData] =
-    await Promise.all([
-      safe(() => fetchProductPages("")),
-      safe(() => fetchBlogs("")),
-      safe(() => fetchCustomPages("")),
-      safe(() => fetchSolutions("")),
-      safe(() => fetchCategories("")),
-    ]);
-
-  const products = productData?.products ?? [];
-  const blogs = blogData?.blogs ?? [];
-  const customPages = customPageData?.pages ?? [];
-  const solutions = solutionData?.solutions ?? [];
-  const categories = categoryData?.categories ?? [];
+  const { products, blogs, customPages, solutions, categories } =
+    await fetchContent();
 
   const entries = STATIC_PATHS.map((path) => ({ loc: absolute(locale, path) }));
   // fixed pages that have a language version (e.g. /ma/fr home)
@@ -140,7 +174,8 @@ export async function getLocaleEntries(locale) {
     );
   }
 
-  // blogs / custom pages: every site has its own slug (site_titles[site])
+  // blogs / solutions / custom pages: every site has its own slug
+  // (site_titles[site])
   const siteTab = (item) => item.site_titles?.[country] ?? null;
 
   for (const blog of blogs) {
@@ -157,11 +192,12 @@ export async function getLocaleEntries(locale) {
   for (const solution of solutions) {
     if (!solution?.slug) continue;
     if (!isShownInCountry(solution.city, country)) continue;
+    const tab = siteTab(solution);
     entries.push({
-      loc: absolute(locale, `/solutions/${solution.slug}`),
+      loc: absolute(locale, `/solutions/${tab?.slug || solution.slug}`),
       lastmod: lastmod(solution),
     });
-    addVersions(solution.translation_slugs, "/solutions", solution);
+    addVersions(tab ? tab.translation_slugs : solution.translation_slugs, "/solutions", solution);
   }
 
   // custom pages live at /<slug>

@@ -45,7 +45,9 @@ function ParamFilter({ name, allLabel, options, icon: Icon, className, disabled 
     const params = new URLSearchParams(searchParams.toString());
     if (next === ALL) params.delete(name);
     else params.set(name, next);
-    params.delete("page");
+    // back to page 1 (the table needs page + limit in the URL)
+    params.set("page", "1");
+    if (!params.get("limit")) params.set("limit", "10");
     router.push(`${pathname}?${params.toString()}`);
   };
 
@@ -121,9 +123,10 @@ export function ResetListFilters() {
 
   const reset = () => {
     const params = new URLSearchParams(searchParams.toString());
-    [...FILTER_PARAMS, "page"].forEach((p) => params.delete(p));
-    const qs = params.toString();
-    router.push(qs ? `${pathname}?${qs}` : pathname);
+    FILTER_PARAMS.forEach((p) => params.delete(p));
+    params.set("page", "1");
+    if (!params.get("limit")) params.set("limit", "10");
+    router.push(`${pathname}?${params.toString()}`);
   };
 
   return (

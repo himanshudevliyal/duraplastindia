@@ -14,7 +14,8 @@ import { getSchemas } from "@/lib/schemas";
 import FAQSection from "../../product/_components/faq";
 
 // One API call per request, shared by generateMetadata and the page.
-// A solution belongs to one site (Global or a country); elsewhere => 404.
+// A solution is on its selected sites (Global and / or countries), each with its
+// own slug and content (the API returns this site's); elsewhere => 404.
 // lang: language version (/<country>/<lang>/solutions/<slug>), null = default
 const getSolution = cache(async (slug, locale, lang) => {
   const solution = await fetchSolutionBySlug(slug, getSeoCountry(locale), lang);
@@ -29,10 +30,14 @@ const solutionLocales = (solution) =>
   routing.locales.filter((l) =>
     isShownInCountry(solution.city, getCountryFromLocale(l)),
   );
+// the solution's slug on a locale's site (every site has its own slug)
+const solutionSlugOf = (solution, l) =>
+  solution.country_slugs?.[getCountryFromLocale(l)] || solution.base_slug || solution.slug;
 import { ProseStyle, proseFont as display } from "@/components/layout/prose";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { langPath } from "@/lib/lang";
 import { ArrowLeft, Calendar, Clock, Tag } from "lucide-react";
 import { canonical } from "@/lib/seo";
 
@@ -70,6 +75,11 @@ export default async function SolutionDetailPage({ params }) {
 
   if (!solution) {
     notFound();
+  }
+
+  // another site's slug (e.g. after switching country) => this site's URL
+  if (solution.slug && solution.slug !== slug) {
+    permanentRedirect(langPath(locale, lang, `/solutions/${solution.slug}`));
   }
 
   const image = solution?.pictures?.[0] ? resolveImageSrc(solution.pictures[0]) : null;
@@ -257,7 +267,12 @@ export async function generateMetadata({ params }) {
     description: solution.meta_description || solution.description,
     keywords: solution.meta_keywords || undefined,
     alternates: await withLanguages(
-      canonical(locale, `/solutions/${solution.base_slug || solution.slug}`, solutionLocales(solution)),
+      canonical(
+        locale,
+        `/solutions/${solution.base_slug || solution.slug}`,
+        solutionLocales(solution),
+        (l) => `/solutions/${solutionSlugOf(solution, l)}`,
+      ),
       {
         locale,
         lang,

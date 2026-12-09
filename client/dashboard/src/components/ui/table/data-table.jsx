@@ -54,12 +54,14 @@ export function DataTable({
     parseAsInteger.withOptions({ shallow: false, history: "push" }),
   );
 
+  // no ?page / ?limit in the URL => page 1, 10 rows (else "1–0 of N",
+  // "Page 1 of Infinity")
   const paginationState = {
-    pageIndex: currentPage - 1,
-    pageSize: pageSize,
+    pageIndex: (currentPage || 1) - 1,
+    pageSize: pageSize || 10,
   };
 
-  const pageCount = Math.ceil(totalItems / pageSize);
+  const pageCount = Math.max(1, Math.ceil(totalItems / paginationState.pageSize));
   const handlePaginationChange = (updaterOrValue) => {
     const pagination =
       typeof updaterOrValue === "function"

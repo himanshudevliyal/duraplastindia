@@ -2,7 +2,8 @@ import { SITEMAP_LOCALES, getLocaleEntries, urlsetXml } from "@/lib/sitemap";
 
 // /<locale>/sitemap.xml (rewritten here in next.config.mjs) — canonical URLs
 // of one country site.
-// Only the countries in SITEMAP_LOCALES have a sitemap; others => 404.
+// Every country of utils/country-mapping.js (COUNTRIES) has one; unknown
+// codes => 404. /sitemap.xml lists only the countries with content.
 export const revalidate = 3600;
 
 export function generateStaticParams() {
